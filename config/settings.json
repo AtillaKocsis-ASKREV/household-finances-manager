@@ -1,0 +1,49 @@
+{
+ "title": "Francois Household",
+ "household": "Marc & Claire Francois",
+ "subtitle": "Demo feed for a fictional Canadian family: RBC, Desjardins, Scotiabank, RBC Direct Investing.",
+ "mail_desk": "",
+ "investment_feeds": [
+  [
+   "RBC Direct",
+   ""
+  ]
+ ],
+ "properties": {
+  "Maple-1412": [
+   "1412 Maple Ave",
+   "Liabilities:Mortgage:RBC-Maple-4423"
+  ],
+  "Cedar-87": [
+   "87 Cedar Ct",
+   "Liabilities:Mortgage:RBC-Cedar-1140"
+  ]
+ },
+ "property_tags": {
+  "Maple-1412": "1412",
+  "Cedar-87": "87 Cedar"
+ },
+ "pass_through": {
+  "Income:Business:Aster-Labs": "Aster Labs draws (Marc's consulting firm)"
+ },
+ "interest_pads": {
+  "Liabilities:Loan:RBC-Auto-3893": "Expenses:Interest:Auto-Loan"
+ },
+ "watched_owners": [
+  "Household"
+ ],
+ "household_match": "Francois",
+ "text": {
+  "rental": "<b>1412 Maple Ave and 87 Cedar Ct</b> share a Desjardins account (8663): rent comes in by Interac e-Transfer early in the month, and both RBC mortgages go out on the 1st.",
+  "income_hint": "Claire's salary, Aster Labs, interest",
+  "auto_hint": "RBC, connected",
+  "about": [
+   "<b>Demo:</b> the Francois family and every amount here are invented. SimpleFIN itself connects US banks and card issuers; the Canadian accounts in this demo are simulated.",
+   "<b>Not connected:</b> Claire's RRSP and the children's RESPs are typed in from statements (config/manual-holdings.csv)."
+  ],
+  "investing": [
+   "<b>Fees:</b> RBC's advisory fee comes from the feed and is annualized from the last 90 days. Fund expense ratios come on top."
+  ],
+  "demo_link": "https://dphen.com/household-finances/#get"
+ }
+}

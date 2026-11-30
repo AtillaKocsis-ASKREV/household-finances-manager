@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Household dashboard icon: a white house over three rising bars, on red. Made by tools/make_icons.py. -->
+  <rect x="0" y="0" width="64" height="64" rx="14" fill="#C62828"/>
+  <path d="M32 8 L57 30 L50 30 L50 55 L14 55 L14 30 L7 30 Z" fill="#FFFFFF"/>
+  <rect x="21" y="40" width="6" height="11" rx="1.5" fill="#C62828"/>
+  <rect x="29" y="34" width="6" height="17" rx="1.5" fill="#C62828"/>
+  <rect x="37" y="28" width="6" height="23" rx="1.5" fill="#C62828"/>
+</svg>

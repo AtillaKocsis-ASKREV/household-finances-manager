@@ -1,0 +1,48 @@
+; Balance-sheet accounts: banks, cards, loans, property.
+; role: what the account is for (shows under its name on the Accounts page). note: your own notes (edit with the pencil).
+
+; ---------------------------------------------------------------- Bank
+2000-01-01 open Assets:Bank:RBC:Chequing-8730  USD
+  institution: "RBC"
+  role: "Household chequing: Claire's pay and the Aster Labs draw land here"
+  note: "Keep at least $4,000 here for the mortgage on the 2nd."
+
+2000-01-01 open Assets:Bank:RBC:Savings-7334  USD
+  institution: "RBC"
+  role: "Emergency fund; $750.50 moves in on the 3rd (cent code 50)"
+
+2000-01-01 open Assets:Bank:Desjardins:Rentals-8663  USD
+  institution: "Desjardins"
+  role: "1412 Maple Ave and 87 Cedar Ct: rent in, their mortgages and condo fees out"
+
+; ---------------------------------------------------------------- Cards
+2000-01-01 open Liabilities:Card:RBC-Visa-4759  USD
+  institution: "RBC"
+  role: "Everyday card; paid in full on the 20th"
+
+2000-01-01 open Liabilities:Card:Scotia-Visa-2089  USD
+  institution: "Scotiabank"
+  role: "Fuel and errands"
+
+; ---------------------------------------------------------------- Loans
+2000-01-01 open Liabilities:Loan:RBC-Auto-3893  USD
+  institution: "RBC"
+  note: "2024 Volvo XC90, 5.49%. Interest is booked from the bank's balance."
+
+2000-01-01 open Liabilities:Mortgage:RBC-Home-5996  USD
+  institution: "RBC"
+
+2000-01-01 open Liabilities:Mortgage:RBC-Maple-4423  USD
+  institution: "RBC"
+
+2000-01-01 open Liabilities:Mortgage:RBC-Cedar-1140  USD
+  institution: "RBC"
+
+; ---------------------------------------------------------------- Property (values in config/property-debt.csv)
+2000-01-01 open Assets:RealEstate:Home-18-Chestnut-Hill  USD
+2000-01-01 open Assets:RealEstate:Maple-1412  USD
+2000-01-01 open Assets:RealEstate:Cedar-87  USD
+
+; ---------------------------------------------------------------- Equity
+2000-01-01 open Equity:Opening-Balances
+2000-01-01 open Equity:Gap-Before-SimpleFIN

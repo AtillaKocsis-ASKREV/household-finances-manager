@@ -1,0 +1,10 @@
+; Household books for Household Finances Manager
+; View in Fava:  .venv\Scripts\fava household\main.beancount
+
+option "title" "Household"
+option "operating_currency" "USD"
+
+include "accounts.beancount"
+include "categories.beancount"
+include "opening-balances.beancount"
+include "txns/*.beancount"

@@ -1,0 +1,230 @@
+; Household transactions 2026-08
+
+; ---- SimpleFIN import 2026-11-30 17:55
+
+2026-08-01 * "RBC MORTGAGE PMT 4423" "RBC MORTGAGE PMT 4423"
+  sfin-id: "TRN-b6fd6c74-0adc-daa1-0d89-bbc60eb77970"
+  Assets:Bank:Desjardins:Rentals-8663  -1612.08 USD
+  Liabilities:Mortgage:RBC-Maple-4423
+
+2026-08-01 * "RBC MORTGAGE PMT 1140" "RBC MORTGAGE PMT 1140"
+  sfin-id: "TRN-bf934af6-a070-ac23-709d-a0d251c8bcf2"
+  Assets:Bank:Desjardins:Rentals-8663  -1044.36 USD
+  Liabilities:Mortgage:RBC-Cedar-1140
+
+2026-08-01 * "PETRO NORD #22" "PETRO NORD #22"
+  sfin-id: "TRN-9e095e3b-3b0c-7ec1-24f5-32fc0c67c524"
+  Liabilities:Card:Scotia-Visa-2089  -89.90 USD
+  Expenses:Auto:Fuel
+
+2026-08-01 * "E-TRANSFER FROM SAMIR HADDAD" "E-TRANSFER FROM SAMIR HADDAD"
+  sfin-id: "TRN-019caee8-bc4f-12d9-f311-ef4fb12b01b9"
+  memo: "August rent 1412 Maple"
+  Assets:Bank:Desjardins:Rentals-8663  2385.00 USD
+  Income:Rental:Maple-1412:Rent
+
+2026-08-01 * "ASTER LABS INC TRANSFER" "ASTER LABS INC TRANSFER"
+  sfin-id: "TRN-c7af07d5-cff2-b3a6-338c-976ceb2514e6"
+  memo: "Owner draw"
+  Assets:Bank:RBC:Chequing-8730  6500.00 USD
+  Income:Business:Aster-Labs
+
+2026-08-02 * "RBC MORTGAGE PMT 5996" "RBC MORTGAGE PMT 5996"
+  sfin-id: "TRN-d913db59-b117-5f4f-ff30-908384f61d31"
+  Assets:Bank:RBC:Chequing-8730  -2861.37 USD
+  Liabilities:Mortgage:RBC-Home-5996
+
+2026-08-03 * "ONLINE TRANSFER TO SAVINGS ..7334" "ONLINE TRANSFER TO SAVINGS ..7334"
+  sfin-id: "TRN-b86ed2de-9683-f8c5-444b-e56a1b932979"
+  sfin-id2: "TRN-b82f22f3-e471-638f-d172-ccad35b06763"
+  Assets:Bank:RBC:Chequing-8730  -750.50 USD
+  Assets:Bank:RBC:Savings-7334
+
+2026-08-03 * "PETRO NORD #22" "PETRO NORD #22"
+  sfin-id: "TRN-240f772a-61ac-05ad-f834-bd84ffb8c7df"
+  Liabilities:Card:Scotia-Visa-2089  -95.67 USD
+  Expenses:Auto:Fuel
+
+2026-08-03 * "CAFE DU COIN" "CAFE DU COIN"
+  sfin-id: "TRN-f40a84ee-4705-232e-d276-663de02cd1f1"
+  Liabilities:Card:RBC-Visa-4759  -79.07 USD
+  Expenses:Food:Dining
+
+2026-08-03 * "E-TRANSFER FROM LENA PETROVA" "E-TRANSFER FROM LENA PETROVA"
+  sfin-id: "TRN-85d46106-2a96-ea7b-21d4-f6f5b5cc0e0e"
+  memo: "August rent 87 Cedar"
+  Assets:Bank:Desjardins:Rentals-8663  1840.00 USD
+  Income:Rental:Cedar-87:Rent
+
+2026-08-04 * "SALON LUMIERE" "SALON LUMIERE"
+  sfin-id: "TRN-ebadaad2-a0e8-6dbf-5965-15fb1665bb06"
+  Liabilities:Card:RBC-Visa-4759  -64.19 USD
+  Expenses:Personal-Care
+
+2026-08-04 * "PHARMACIE LAURENTIDE" "PHARMACIE LAURENTIDE"
+  sfin-id: "TRN-fc91c2c1-fb99-1950-c87c-f5f8d0cc2606"
+  Liabilities:Card:RBC-Visa-4759  -36.44 USD
+  Expenses:Medical:Pharmacy
+
+2026-08-05 * "RBC LOAN PMT 3893" "RBC LOAN PMT 3893"
+  sfin-id: "TRN-962ce142-6938-dc36-da3f-c08e963d6587"
+  sfin-id2: "TRN-86849645-2249-4373-0464-7930ae24b824"
+  Assets:Bank:RBC:Chequing-8730  -812.44 USD
+  Liabilities:Loan:RBC-Auto-3893
+
+2026-08-05 * "PARCELHUB.CA" "PARCELHUB.CA"
+  sfin-id: "TRN-45ffc5a9-4d27-7d4b-7a96-f9802c37bf05"
+  Liabilities:Card:RBC-Visa-4759  -122.08 USD
+  Expenses:Shopping
+
+2026-08-05 * "CAFE DU COIN" "CAFE DU COIN"
+  sfin-id: "TRN-dbce13f8-7d45-0cd2-bd74-577c6f8d4904"
+  Liabilities:Card:RBC-Visa-4759  -86.23 USD
+  Expenses:Food:Dining
+
+2026-08-06 * "MERIDIAN HEALTH NETWORK PAY" "MERIDIAN HEALTH NETWORK PAY"
+  sfin-id: "TRN-0d4db779-2443-6496-ec7e-69f6246b93a0"
+  Assets:Bank:RBC:Chequing-8730  3028.45 USD
+  Income:Salary:Claire
+
+2026-08-07 * "STREAMFLIX.CA" "STREAMFLIX.CA"
+  sfin-id: "TRN-7d2d260d-3ddd-0c75-80ca-612d1bc7053e"
+  Liabilities:Card:RBC-Visa-4759  -18.99 USD
+  Expenses:Subscriptions
+
+2026-08-08 * "VALLEE HYDRO PREAUTH" "VALLEE HYDRO PREAUTH"
+  sfin-id: "TRN-540a3f31-4b69-28ee-ef41-f5ae1222b678"
+  Assets:Bank:RBC:Chequing-8730  -184.44 USD
+  Expenses:Home:Utilities:Energy
+
+2026-08-08 * "PETRO NORD #22" "PETRO NORD #22"
+  sfin-id: "TRN-98054874-3780-ef96-4050-8563bceddf21"
+  Liabilities:Card:Scotia-Visa-2089  -88.93 USD
+  Expenses:Auto:Fuel
+
+2026-08-09 * "MARCHE BELLEVUE #12" "MARCHE BELLEVUE #12"
+  sfin-id: "TRN-21b069d2-547b-4568-ea8e-cb52735fa574"
+  Liabilities:Card:RBC-Visa-4759  -119.62 USD
+  Expenses:Food:Groceries
+
+2026-08-10 * "CEDAR COURT CONDO FEES" "CEDAR COURT CONDO FEES"
+  sfin-id: "TRN-65be99e7-d977-88ba-c1e8-cbef7c9877e3"
+  Assets:Bank:Desjardins:Rentals-8663  -412.00 USD
+  Expenses:Rental:Cedar-87:HOA
+
+2026-08-12 * "BOULANGERIE ST-PIERRE" "BOULANGERIE ST-PIERRE"
+  sfin-id: "TRN-48084edb-eace-cc38-807d-07973b3a8b5c"
+  Liabilities:Card:RBC-Visa-4759  -119.89 USD
+  Expenses:Food:Dining
+
+2026-08-12 * "LYNX FIBRE INTERNET" "LYNX FIBRE INTERNET"
+  sfin-id: "TRN-552ab37d-cdec-8905-16be-9d9ed9d67c12"
+  Assets:Bank:RBC:Chequing-8730  -94.95 USD
+  Expenses:Home:Utilities:Internet-Phone
+
+2026-08-14 * "BOREAL MUTUAL INSURANCE" "BOREAL MUTUAL INSURANCE"
+  sfin-id: "TRN-97f204ce-3836-5f57-5787-865cab8e98eb"
+  Assets:Bank:RBC:Chequing-8730  -268.40 USD
+  Expenses:Home:Insurance
+
+2026-08-14 * "CINEMA DU PARC" "CINEMA DU PARC"
+  sfin-id: "TRN-13da5736-b698-ca16-7b51-a92d64151cf0"
+  Liabilities:Card:RBC-Visa-4759  -77.96 USD
+  Expenses:Leisure:Entertainment
+
+2026-08-18 * "ATM WITHDRAWAL 410 RUE PRINCIPALE" "ATM WITHDRAWAL 410 RUE PRINCIPALE"
+  sfin-id: "TRN-d942a827-4c2a-1996-3801-79ac39c2796d"
+  Assets:Bank:RBC:Chequing-8730  -163.67 USD
+  Expenses:Cash-Withdrawals
+
+2026-08-19 * "EPICERIE DU PARC" "EPICERIE DU PARC"
+  sfin-id: "TRN-81aedd7b-b94a-4d8a-aafe-c053c7b8c3bb"
+  Liabilities:Card:RBC-Visa-4759  -180.43 USD
+  Expenses:Food:Groceries
+
+2026-08-19 * "QUINCAILLERIE CENTRALE" "QUINCAILLERIE CENTRALE"
+  sfin-id: "TRN-d677cac3-010d-01c5-4ed9-3878c7ddec74"
+  Liabilities:Card:Scotia-Visa-2089  -69.99 USD
+  Expenses:Home:Repairs-Maintenance
+
+2026-08-19 * "TUNEBOX MUSIC" "TUNEBOX MUSIC"
+  sfin-id: "TRN-4c7cf772-3bb3-2511-bcc6-14764d5d4d03"
+  Liabilities:Card:RBC-Visa-4759  -11.99 USD
+  Expenses:Subscriptions
+
+2026-08-20 * "RBC VISA PAYMENT" "RBC VISA PAYMENT"
+  sfin-id: "TRN-666f2987-116f-1306-50e0-f580213f210b"
+  sfin-id2: "TRN-9f796cbf-1af1-6d4f-75c9-54755106c572"
+  Assets:Bank:RBC:Chequing-8730  -5456.90 USD
+  Liabilities:Card:RBC-Visa-4759
+
+2026-08-20 * "SCOTIABANK VISA PAYMENT" "SCOTIABANK VISA PAYMENT"
+  sfin-id: "TRN-097a33cd-312b-8795-328c-32d494361fe5"
+  sfin-id2: "TRN-42f3a062-b7c7-4cd2-852e-28e5f2c314ba"
+  Assets:Bank:RBC:Chequing-8730  -290.94 USD
+  Liabilities:Card:Scotia-Visa-2089
+
+2026-08-20 * "MERIDIAN HEALTH NETWORK PAY" "MERIDIAN HEALTH NETWORK PAY"
+  sfin-id: "TRN-a460d387-9ce2-9c1d-426d-84a5cbf4587b"
+  Assets:Bank:RBC:Chequing-8730  3028.45 USD
+  Income:Salary:Claire
+
+2026-08-22 * "QUINCAILLERIE DU NORD" "QUINCAILLERIE DU NORD"
+  sfin-id: "TRN-0d714ff3-903b-c887-d78c-e1cdb423bb0f"
+  Assets:Bank:Desjardins:Rentals-8663  -188.30 USD
+  Expenses:Rental:Maple-1412:Repairs
+
+2026-08-22 * "BISTRO LAURIER" "BISTRO LAURIER"
+  sfin-id: "TRN-71c2b862-190f-cf77-3a5d-58427beab29a"
+  Liabilities:Card:RBC-Visa-4759  -106.15 USD
+  Expenses:Food:Dining
+
+2026-08-22 * "PARCELHUB.CA" "PARCELHUB.CA"
+  sfin-id: "TRN-e4b4599d-13ab-a009-3a8a-00bf4d20eb68"
+  Liabilities:Card:RBC-Visa-4759  -26.40 USD
+  Expenses:Shopping
+
+2026-08-24 * "PETRO NORD #22" "PETRO NORD #22"
+  sfin-id: "TRN-6468c94f-b170-b052-ffe0-c09da1541358"
+  Liabilities:Card:Scotia-Visa-2089  -58.57 USD
+  Expenses:Auto:Fuel
+
+2026-08-26 * "VALLEY FRESH FOODS" "VALLEY FRESH FOODS"
+  sfin-id: "TRN-e5f8f055-553a-6313-081d-8abb22832a18"
+  Liabilities:Card:RBC-Visa-4759  -107.17 USD
+  Expenses:Food:Groceries
+
+2026-08-26 * "VALLEY FRESH FOODS" "VALLEY FRESH FOODS"
+  sfin-id: "TRN-d17fa59f-316e-f073-0742-e05c686da545"
+  Liabilities:Card:RBC-Visa-4759  -78.08 USD
+  Expenses:Food:Groceries
+
+2026-08-28 * "MARCHE BELLEVUE #31" "MARCHE BELLEVUE #31"
+  sfin-id: "TRN-b7eaf6fe-db78-f2e5-0ce4-925dd21f8f5e"
+  Liabilities:Card:RBC-Visa-4759  -238.86 USD
+  Expenses:Food:Groceries
+
+2026-08-28 * "MARCHE BELLEVUE #12" "MARCHE BELLEVUE #12"
+  sfin-id: "TRN-7d8dc46d-badd-1a93-db24-779cb37b63b0"
+  Liabilities:Card:RBC-Visa-4759  -103.06 USD
+  Expenses:Food:Groceries
+
+2026-08-28 * "EPICERIE DU PARC" "EPICERIE DU PARC"
+  sfin-id: "TRN-f47c36bf-6669-67cc-1e8c-a1492ea63928"
+  Liabilities:Card:RBC-Visa-4759  -86.43 USD
+  Expenses:Food:Groceries
+
+2026-08-29 * "CAFE DU COIN" "CAFE DU COIN"
+  sfin-id: "TRN-e7682a95-ade2-9c55-c637-65a22d4f087a"
+  Liabilities:Card:RBC-Visa-4759  -31.42 USD
+  Expenses:Food:Dining
+
+2026-08-30 * "SUSHI MAPLE" "SUSHI MAPLE"
+  sfin-id: "TRN-8ba69e47-5622-475a-7fc5-03b22dc04db5"
+  Liabilities:Card:RBC-Visa-4759  -117.59 USD
+  Expenses:Food:Dining
+
+2026-08-31 * "INTEREST PAID" "INTEREST PAID"
+  sfin-id: "TRN-d33a32ee-760b-fe61-d947-d8eb3d812536"
+  Assets:Bank:RBC:Savings-7334  72.64 USD
+  Income:Interest

@@ -1,0 +1,18 @@
+; Newest balance per account from SimpleFIN (checked at the start of the day after).
+
+2026-11-29 balance Assets:Bank:Desjardins:Rentals-8663  14419.42 USD
+2026-11-29 balance Assets:Bank:RBC:Chequing-8730  50382.70 USD
+2026-11-29 balance Assets:Bank:RBC:Savings-7334  35424.43 USD
+2026-11-29 balance Liabilities:Card:RBC-Visa-4759  -2603.81 USD
+2026-11-29 balance Liabilities:Card:Scotia-Visa-2089  -398.09 USD
+2026-02-01 balance Liabilities:Loan:RBC-Auto-3893  -40581.98 USD
+2026-03-01 balance Liabilities:Loan:RBC-Auto-3893  -39955.20 USD
+2026-04-01 balance Liabilities:Loan:RBC-Auto-3893  -39325.56 USD
+2026-05-01 balance Liabilities:Loan:RBC-Auto-3893  -38693.03 USD
+2026-06-01 balance Liabilities:Loan:RBC-Auto-3893  -38057.61 USD
+2026-07-01 balance Liabilities:Loan:RBC-Auto-3893  -37419.28 USD
+2026-08-01 balance Liabilities:Loan:RBC-Auto-3893  -36778.03 USD
+2026-09-01 balance Liabilities:Loan:RBC-Auto-3893  -36133.85 USD
+2026-10-01 balance Liabilities:Loan:RBC-Auto-3893  -35486.72 USD
+2026-11-01 balance Liabilities:Loan:RBC-Auto-3893  -34836.63 USD
+2026-11-29 balance Liabilities:Loan:RBC-Auto-3893  -34183.57 USD

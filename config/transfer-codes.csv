@@ -1,0 +1,6 @@
+cents,from,to,ledger account
+# A transfer of $X.NN between your own accounts can carry a code NN naming the other account.
+# The importer uses it to place transfers the bank text doesn't explain.
+50,Chequing,Savings 7334,Assets:Bank:RBC:Savings-7334
+51,Chequing,Rentals 8663,Assets:Bank:Desjardins:Rentals-8663
+52,Rentals,Chequing 8730,Assets:Bank:RBC:Chequing-8730

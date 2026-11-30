@@ -1,0 +1,5 @@
+account,institution,kind,ledger account,symbol,description,shares,price,market value,total cost,contributions,as of,source
+# Accounts with no feed: one row per position, typed or pasted from the institution's site.
+RBC RRSP - Claire,RBC Direct Investing,Retirement,,XBAL,iShares Core Balanced ETF Portfolio,4210.55,29.84,125642.81,104300.00,,2026-10-31,October statement
+Desjardins RESP - Julien,Desjardins,College,,DSJRE,Desjardins RESP Target 2029,2306.40,17.21,39693.14,33800.00,30500.00,2026-10-31,October statement
+Desjardins RESP - Elise,Desjardins,College,,DSJRF,Desjardins RESP Target 2024,1418.92,16.48,23383.80,21900.00,26000.00,2026-10-31,October statement

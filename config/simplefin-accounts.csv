@@ -1,0 +1,9 @@
+SimpleFIN ID,SimpleFIN name,Ledger account,Notes
+ACT-f768064f-9585-07ad-239e-ed24c2c063fe,RBC DAY TO DAY CHEQUING (8730),Assets:Bank:RBC:Chequing-8730,
+ACT-5966eb44-e0c6-7744-5511-3dc30e9a8df5,RBC HIGH INTEREST SAVINGS (7334),Assets:Bank:RBC:Savings-7334,
+ACT-b9c48cb0-1720-800e-4ca8-2984fcb042d9,DESJARDINS CHEQUING - RENTALS (8663),Assets:Bank:Desjardins:Rentals-8663,
+ACT-a83c546d-bc4d-13dc-d6c9-3f01a9f18630,RBC AUTO LOAN (3893),Liabilities:Loan:RBC-Auto-3893,
+ACT-ace970fc-cddb-a416-a396-6023df2d5c05,RBC VISA INFINITE (4759),Liabilities:Card:RBC-Visa-4759,
+ACT-00633256-e25f-e71d-4fe2-c4e12b5eadad,SCOTIABANK VISA (2089),Liabilities:Card:Scotia-Visa-2089,
+ACT-e66c0e98-1942-8e8a-34c6-049fa9998118,Non-Registered Joint (6593),SKIP,Investments: shown on the Investing tab
+ACT-3c19c840-d9f9-bacd-a62d-2465be71c2d9,TFSA - Marc (4827),SKIP,Investments: shown on the Investing tab

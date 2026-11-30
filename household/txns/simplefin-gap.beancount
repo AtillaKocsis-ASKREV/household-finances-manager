@@ -1,0 +1,14 @@
+; Temporary: fills each fed account up to where SimpleFIN's history begins.
+; Remove an account's pad once its Jan-Jul 2026 bank download is imported.
+
+2026-01-30 pad Liabilities:Loan:RBC-Auto-3893 Equity:Gap-Before-SimpleFIN
+2026-02-28 pad Liabilities:Loan:RBC-Auto-3893 Expenses:Interest:Auto-Loan
+2026-03-31 pad Liabilities:Loan:RBC-Auto-3893 Expenses:Interest:Auto-Loan
+2026-04-30 pad Liabilities:Loan:RBC-Auto-3893 Expenses:Interest:Auto-Loan
+2026-05-31 pad Liabilities:Loan:RBC-Auto-3893 Expenses:Interest:Auto-Loan
+2026-06-30 pad Liabilities:Loan:RBC-Auto-3893 Expenses:Interest:Auto-Loan
+2026-07-31 pad Liabilities:Loan:RBC-Auto-3893 Expenses:Interest:Auto-Loan
+2026-08-31 pad Liabilities:Loan:RBC-Auto-3893 Expenses:Interest:Auto-Loan
+2026-09-30 pad Liabilities:Loan:RBC-Auto-3893 Expenses:Interest:Auto-Loan
+2026-10-31 pad Liabilities:Loan:RBC-Auto-3893 Expenses:Interest:Auto-Loan
+2026-11-28 pad Liabilities:Loan:RBC-Auto-3893 Expenses:Interest:Auto-Loan

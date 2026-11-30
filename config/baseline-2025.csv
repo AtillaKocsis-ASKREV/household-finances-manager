@@ -1,0 +1,169 @@
+group,quicken category,tag,month,amount,count
+Food,Groceries,,2025-01,-1093.09,3
+Home,Utilities,,2025-01,-580.62,8
+Auto,Auto:Fuel,,2025-01,-273.36,7
+Children,Tuition,,2025-01,-1583.04,11
+Shopping,Shopping,,2025-01,-238.83,3
+Subscriptions,Subscriptions,,2025-01,-29.32,8
+Medical,Medical,,2025-01,-109.96,2
+Pets,Pets,,2025-01,-42.83,5
+Clothing,Clothing,,2025-01,-73.92,8
+Travel,Vacation,,2025-01,-52.59,10
+Cash-Withdrawals,Cash,,2025-01,-62.48,3
+Charity,Charity,,2025-01,-22.48,5
+-Rent,Rent Received,1412 Maple,2025-01,2300.00,1
+-Rent,Rent Received,87 Cedar,2025-01,1795.00,1
+Food,Groceries,,2025-02,-1192.79,5
+Home,Utilities,,2025-02,-592.29,6
+Auto,Auto:Fuel,,2025-02,-275.09,10
+Children,Tuition,,2025-02,-1343.47,7
+Shopping,Shopping,,2025-02,-261.51,11
+Subscriptions,Subscriptions,,2025-02,-26.05,8
+Medical,Medical,,2025-02,-103.08,4
+Pets,Pets,,2025-02,-38.38,3
+Clothing,Clothing,,2025-02,-65.10,10
+Travel,Vacation,,2025-02,-55.90,9
+Cash-Withdrawals,Cash,,2025-02,-69.57,7
+Charity,Charity,,2025-02,-23.86,5
+-Rent,Rent Received,1412 Maple,2025-02,2300.00,1
+-Rent,Rent Received,87 Cedar,2025-02,1795.00,1
+Food,Groceries,,2025-03,-1112.57,11
+Home,Utilities,,2025-03,-635.29,5
+Auto,Auto:Fuel,,2025-03,-324.37,4
+Children,Tuition,,2025-03,-1383.29,5
+Shopping,Shopping,,2025-03,-260.62,9
+Subscriptions,Subscriptions,,2025-03,-31.58,7
+Medical,Medical,,2025-03,-122.44,11
+Pets,Pets,,2025-03,-41.47,10
+Clothing,Clothing,,2025-03,-59.94,11
+Travel,Vacation,,2025-03,-56.39,7
+Cash-Withdrawals,Cash,,2025-03,-71.42,8
+Charity,Charity,,2025-03,-25.04,2
+-Rent,Rent Received,1412 Maple,2025-03,2300.00,1
+-Rent,Rent Received,87 Cedar,2025-03,1795.00,1
+Food,Groceries,,2025-04,-1105.85,12
+Home,Utilities,,2025-04,-642.70,3
+Auto,Auto:Fuel,,2025-04,-325.17,12
+Children,Tuition,,2025-04,-1333.46,8
+Shopping,Shopping,,2025-04,-231.78,11
+Subscriptions,Subscriptions,,2025-04,-27.63,2
+Medical,Medical,,2025-04,-116.65,6
+Pets,Pets,,2025-04,-48.27,10
+Clothing,Clothing,,2025-04,-70.48,7
+Travel,Vacation,,2025-04,-55.32,10
+Cash-Withdrawals,Cash,,2025-04,-68.88,6
+Charity,Charity,,2025-04,-27.40,11
+-Rent,Rent Received,1412 Maple,2025-04,2300.00,1
+-Rent,Rent Received,87 Cedar,2025-04,1795.00,1
+Food,Groceries,,2025-05,-1354.66,9
+Home,Utilities,,2025-05,-619.91,7
+Auto,Auto:Fuel,,2025-05,-322.56,9
+Children,Tuition,,2025-05,-1556.67,4
+Shopping,Shopping,,2025-05,-213.32,6
+Subscriptions,Subscriptions,,2025-05,-30.13,10
+Medical,Medical,,2025-05,-99.49,11
+Pets,Pets,,2025-05,-38.48,4
+Clothing,Clothing,,2025-05,-72.91,5
+Travel,Vacation,,2025-05,-59.13,11
+Cash-Withdrawals,Cash,,2025-05,-66.78,3
+Charity,Charity,,2025-05,-26.16,8
+-Rent,Rent Received,1412 Maple,2025-05,2300.00,1
+-Rent,Rent Received,87 Cedar,2025-05,1795.00,1
+Food,Groceries,,2025-06,-1371.01,8
+Home,Utilities,,2025-06,-617.19,7
+Auto,Auto:Fuel,,2025-06,-292.83,10
+Children,Tuition,,2025-06,-1315.02,10
+Shopping,Shopping,,2025-06,-230.03,9
+Subscriptions,Subscriptions,,2025-06,-33.54,12
+Medical,Medical,,2025-06,-109.20,4
+Pets,Pets,,2025-06,-43.14,9
+Clothing,Clothing,,2025-06,-76.78,4
+Travel,Vacation,,2025-06,-49.41,6
+Cash-Withdrawals,Cash,,2025-06,-65.00,5
+Charity,Charity,,2025-06,-27.48,4
+-Rent,Rent Received,1412 Maple,2025-06,2300.00,1
+-Rent,Rent Received,87 Cedar,2025-06,1795.00,1
+Food,Groceries,,2025-07,-1272.09,10
+Home,Utilities,,2025-07,-682.36,11
+Auto,Auto:Fuel,,2025-07,-316.38,6
+Children,Tuition,,2025-07,-1621.94,8
+Shopping,Shopping,,2025-07,-234.12,7
+Subscriptions,Subscriptions,,2025-07,-30.47,9
+Medical,Medical,,2025-07,-122.47,6
+Pets,Pets,,2025-07,-39.64,9
+Clothing,Clothing,,2025-07,-65.23,12
+Travel,Vacation,,2025-07,-51.60,5
+Cash-Withdrawals,Cash,,2025-07,-62.96,12
+Charity,Charity,,2025-07,-24.29,4
+-Rent,Rent Received,1412 Maple,2025-07,2300.00,1
+-Rent,Rent Received,87 Cedar,2025-07,1795.00,1
+Food,Groceries,,2025-08,-1090.70,8
+Home,Utilities,,2025-08,-605.46,6
+Auto,Auto:Fuel,,2025-08,-270.07,11
+Children,Tuition,,2025-08,-1454.61,3
+Shopping,Shopping,,2025-08,-208.79,4
+Subscriptions,Subscriptions,,2025-08,-26.94,6
+Medical,Medical,,2025-08,-109.92,9
+Pets,Pets,,2025-08,-43.83,8
+Clothing,Clothing,,2025-08,-62.11,8
+Travel,Vacation,,2025-08,-1181.26,7
+Cash-Withdrawals,Cash,,2025-08,-74.66,3
+Charity,Charity,,2025-08,-27.86,9
+-Rent,Rent Received,1412 Maple,2025-08,2300.00,1
+-Rent,Rent Received,87 Cedar,2025-08,1795.00,1
+Food,Groceries,,2025-09,-1281.60,11
+Home,Utilities,,2025-09,-627.05,7
+Auto,Auto:Fuel,,2025-09,-324.10,10
+Children,Tuition,,2025-09,-1605.84,3
+Shopping,Shopping,,2025-09,-267.58,2
+Subscriptions,Subscriptions,,2025-09,-32.69,5
+Medical,Medical,,2025-09,-98.26,6
+Pets,Pets,,2025-09,-41.22,10
+Clothing,Clothing,,2025-09,-59.81,9
+Travel,Vacation,,2025-09,-56.04,11
+Cash-Withdrawals,Cash,,2025-09,-77.96,4
+Charity,Charity,,2025-09,-27.96,4
+-Rent,Rent Received,1412 Maple,2025-09,2300.00,1
+-Rent,Rent Received,87 Cedar,2025-09,1795.00,1
+Food,Groceries,,2025-10,-1370.54,7
+Home,Utilities,,2025-10,-545.12,11
+Auto,Auto:Fuel,,2025-10,-343.99,9
+Children,Tuition,,2025-10,-1486.40,6
+Shopping,Shopping,,2025-10,-220.47,3
+Subscriptions,Subscriptions,,2025-10,-27.38,2
+Medical,Medical,,2025-10,-118.01,2
+Pets,Pets,,2025-10,-43.40,4
+Clothing,Clothing,,2025-10,-70.03,12
+Travel,Vacation,,2025-10,-61.12,10
+Cash-Withdrawals,Cash,,2025-10,-71.67,3
+Charity,Charity,,2025-10,-26.49,8
+-Rent,Rent Received,1412 Maple,2025-10,2300.00,1
+-Rent,Rent Received,87 Cedar,2025-10,1795.00,1
+Food,Groceries,,2025-11,-1387.99,9
+Home,Utilities,,2025-11,-665.84,4
+Auto,Auto:Fuel,,2025-11,-315.44,3
+Children,Tuition,,2025-11,-1492.22,9
+Shopping,Shopping,,2025-11,-215.42,4
+Subscriptions,Subscriptions,,2025-11,-29.84,4
+Medical,Medical,,2025-11,-104.78,6
+Pets,Pets,,2025-11,-42.01,10
+Clothing,Clothing,,2025-11,-73.85,2
+Travel,Vacation,,2025-11,-54.10,5
+Cash-Withdrawals,Cash,,2025-11,-76.24,3
+Charity,Charity,,2025-11,-23.65,4
+-Rent,Rent Received,1412 Maple,2025-11,2300.00,1
+-Rent,Rent Received,87 Cedar,2025-11,1795.00,1
+Food,Groceries,,2025-12,-1132.92,8
+Home,Utilities,,2025-12,-655.18,5
+Auto,Auto:Fuel,,2025-12,-293.57,4
+Children,Tuition,,2025-12,-1294.99,6
+Shopping,Shopping,,2025-12,-225.96,7
+Subscriptions,Subscriptions,,2025-12,-32.57,12
+Medical,Medical,,2025-12,-121.96,10
+Pets,Pets,,2025-12,-41.76,6
+Clothing,Clothing,,2025-12,-61.33,4
+Travel,Vacation,,2025-12,-52.43,12
+Cash-Withdrawals,Cash,,2025-12,-70.67,3
+Charity,Charity,,2025-12,-21.62,8
+-Rent,Rent Received,1412 Maple,2025-12,2300.00,1
+-Rent,Rent Received,87 Cedar,2025-12,1795.00,1

@@ -1,0 +1,9 @@
+key,name,kind,ledger account,value,as of,source,rate,property,share,paid via,entity,monthly p&i
+# Values and balances the feed can't supply. kind: property | mortgage | heloc | line. value: market value for property, amount owed for debt.
+# monthly p&i: scheduled principal + interest from the statement; splits the Rental tab's mortgage into principal / interest / escrow.
+HOME,18 Chestnut Hill Rd (home),property,Assets:RealEstate:Home-18-Chestnut-Hill,1240000,2025-12-31,Owners' estimate,,HOME,1,,,
+HOME-MTG,RBC mortgage 5996 (home),mortgage,Liabilities:Mortgage:RBC-Home-5996,396812.44,2026-11-02,RBC statement,2.49%,HOME,1,,,2861.37
+MAPLE,1412 Maple Ave,property,Assets:RealEstate:Maple-1412,612000,2025-12-31,Owners' estimate,,MAPLE,1,,,
+MAPLE-MTG,RBC mortgage 4423 (1412 Maple),mortgage,Liabilities:Mortgage:RBC-Maple-4423,248905.17,2026-11-01,RBC statement,2.99%,MAPLE,1,,,1612.08
+CEDAR,87 Cedar Ct,property,Assets:RealEstate:Cedar-87,455000,2025-12-31,Owners' estimate,,CEDAR,1,,,
+CEDAR-MTG,RBC mortgage 1140 (87 Cedar),mortgage,Liabilities:Mortgage:RBC-Cedar-1140,168330.92,2026-11-01,RBC statement,3.19%,CEDAR,1,,,1044.36

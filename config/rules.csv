@@ -1,0 +1,58 @@
+pattern,scope,target,flag,note,amount
+# First match wins. pattern: regex (case-insensitive) on "description | payee | memo". scope: regex on the bank account (blank = any).
+# target: ledger account; @pair = transfer between two fed accounts (matched by amount and date); FLAG = can't tell, goes to Expenses:Uncategorized.
+# flag: Y = use target but still list for review. note: shown on the review list (no commas). amount: optional exact amount to tell look-alikes apart.
+#
+# ---------------------------------------------------------------- from the Sort tab
+# ---------------------------------------------------------------- transfers between fed accounts
+TRANSFER TO SAVINGS,,@pair,,
+TRANSFER FROM CHEQUING,,@pair,,
+TRANSFER TO CHEQUING,,@pair,,
+TRANSFER FROM RENTALS,,@pair,,
+RBC VISA PAYMENT,,Liabilities:Card:RBC-Visa-4759,,
+SCOTIABANK VISA PAYMENT,,Liabilities:Card:Scotia-Visa-2089,,
+RBC LOAN PMT 3893,,Liabilities:Loan:RBC-Auto-3893,,
+PAYMENT.*THANK YOU,,@pair,,
+# ---------------------------------------------------------------- income
+MERIDIAN HEALTH NETWORK,,Income:Salary:Claire,,
+ASTER LABS INC,,Income:Business:Aster-Labs,,
+INTEREST PAID,,Income:Interest,,
+# ---------------------------------------------------------------- rentals: 1412 Maple Ave and 87 Cedar Ct
+E-TRANSFER FROM SAMIR HADDAD,Rentals,Income:Rental:Maple-1412:Rent,,
+E-TRANSFER FROM LENA PETROVA,Rentals,Income:Rental:Cedar-87:Rent,,
+RBC MORTGAGE PMT 4423,,Liabilities:Mortgage:RBC-Maple-4423,,
+RBC MORTGAGE PMT 1140,,Liabilities:Mortgage:RBC-Cedar-1140,,
+CEDAR COURT CONDO FEES,,Expenses:Rental:Cedar-87:HOA,,
+LANDLORD POLICY,,Expenses:Rental:Maple-1412:Insurance,,
+PLOMBERIE RIVIERE|QUINCAILLERIE DU NORD,Rentals,Expenses:Rental:Maple-1412:Repairs,,
+GUTTER CLEANING,Rentals,Expenses:Rental:Maple-1412:Cleaning-Maintenance,,
+# ---------------------------------------------------------------- home
+RBC MORTGAGE PMT 5996,,Liabilities:Mortgage:RBC-Home-5996,,
+MUNICIPAL TAXES,,Expenses:Home:Property-Tax,,
+VALLEE HYDRO,,Expenses:Home:Utilities:Energy,,
+LYNX FIBRE,,Expenses:Home:Utilities:Internet-Phone,,
+BOREAL MUTUAL INSURANCE,,Expenses:Home:Insurance,,
+CHEQUE #318,,Expenses:Home:Lawn-Garden,,
+# ---------------------------------------------------------------- everyday
+MARCHE BELLEVUE|EPICERIE DU PARC|VALLEY FRESH FOODS,,Expenses:Food:Groceries,,
+CAFE DU COIN|BISTRO LAURIER|SUSHI MAPLE|PIZZERIA|BOULANGERIE,,Expenses:Food:Dining,,
+PETRO NORD,,Expenses:Auto:Fuel,,
+VEHICLE REGISTRATION,,Expenses:Auto:Registration,,
+STREAMFLIX|TUNEBOX,,Expenses:Subscriptions,,
+PARCELHUB|MAISON ET JARDIN|NORDIC OUTFITTERS,,Expenses:Shopping,,
+MAISON BOREALE,,Expenses:Clothing,,
+PHARMACIE,,Expenses:Medical:Pharmacy,,
+CLINIQUE FAMILIALE,,Expenses:Medical:Doctor,,
+DENTISTERIE,,Expenses:Medical:Dental,,
+CLINIQUE VETERINAIRE,,Expenses:Pets,,
+COLLEGE ST-ANSELME,,Expenses:Children:Julien,,
+UNIVERSITE DU LAC,,Expenses:Children:Elise,,
+LIGUE HOCKEY,,Expenses:Children:Activities,,
+AIR BOREAL|AUBERGE DU LAC,,Expenses:Travel:Vacation,,
+BANQUE ALIMENTAIRE,,Expenses:Charity,,
+SALON LUMIERE,,Expenses:Personal-Care,,
+CINEMA DU PARC,,Expenses:Leisure:Entertainment,,
+QUINCAILLERIE CENTRALE,,Expenses:Home:Repairs-Maintenance,,
+BOUTIQUE CADEAUX,,Expenses:Gifts,,
+ATM WITHDRAWAL,,Expenses:Cash-Withdrawals,,
+CRA TAX PAYMENT,,Expenses:Taxes:Federal,,

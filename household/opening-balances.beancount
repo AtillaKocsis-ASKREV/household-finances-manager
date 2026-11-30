@@ -1,0 +1,19 @@
+; Opening balances: each account's balance at the start, from that day's statement. Cards and loans are negative.
+
+2025-12-31 pad Assets:Bank:RBC:Chequing-8730 Equity:Opening-Balances
+2026-01-01 balance Assets:Bank:RBC:Chequing-8730  11284.33 USD
+
+2025-12-31 pad Assets:Bank:RBC:Savings-7334 Equity:Opening-Balances
+2026-01-01 balance Assets:Bank:RBC:Savings-7334  26410.00 USD
+
+2025-12-31 pad Assets:Bank:Desjardins:Rentals-8663 Equity:Opening-Balances
+2026-01-01 balance Assets:Bank:Desjardins:Rentals-8663  9876.12 USD
+
+2025-12-31 pad Liabilities:Loan:RBC-Auto-3893 Equity:Opening-Balances
+2026-01-01 balance Liabilities:Loan:RBC-Auto-3893  -41205.90 USD
+
+2025-12-31 pad Liabilities:Card:RBC-Visa-4759 Equity:Opening-Balances
+2026-01-01 balance Liabilities:Card:RBC-Visa-4759  -2914.07 USD
+
+2025-12-31 pad Liabilities:Card:Scotia-Visa-2089 Equity:Opening-Balances
+2026-01-01 balance Liabilities:Card:Scotia-Visa-2089  -488.40 USD

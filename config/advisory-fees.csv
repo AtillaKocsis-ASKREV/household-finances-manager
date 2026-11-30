@@ -1,0 +1,2 @@
+account,institution,billed,rate,last fee,last fee date,ytd fees,ytd through,value,source
+# Advisory fees for accounts with no feed, from statements (rate: annual %). Fees in the feed are found automatically.

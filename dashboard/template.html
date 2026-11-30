@@ -1,0 +1,1301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Household Finances</title>
+<link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="favicon.ico?v=2" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+/* Same tokens as the Net Worth dashboard so the two read as one system. Tabs follow Quicken's layout. */
+:root {
+  --bg: #F2F5F3; --panel: #FFFFFF; --ink: #15201B; --muted: #56645E; --faint: #8A9690; --line: #DAE1DD;
+  --accent: #1F6B57; --accent-soft: #E1EFE9;
+  --warn: #8A5A00; --warn-bg: #FFF3D9; --good: #1B7A3A; --bad: #B3261E; --bad-bg: #FBE5E3; --other: #A9B3AE;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300; --s7: #4a3aa7;
+  --display: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #111614; --panel: #19201D; --ink: #E6ECE9; --muted: #9BA8A2; --faint: #6F7C76; --line: #2B3430;
+  --accent: #6CC3A5; --accent-soft: #1C302A;
+  --warn: #F0C060; --warn-bg: #352A12; --good: #6CCB8A; --bad: #FF8A80; --bad-bg: #3A1D1B; --other: #56625C;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #111614; --panel: #19201D; --ink: #E6ECE9; --muted: #9BA8A2; --faint: #6F7C76; --line: #2B3430;
+  --accent: #6CC3A5; --accent-soft: #1C302A;
+  --warn: #F0C060; --warn-bg: #352A12; --good: #6CCB8A; --bad: #FF8A80; --bad-bg: #3A1D1B; --other: #56625C;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #008300; --s7: #9085e9;
+  color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--sans); margin: 0 }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 22px 16px 56px; display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr) }
+.wrap > *, .tab > * { min-width: 0 }
+.tab { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr) }
+.tab[hidden] { display: none }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums }
+.label { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600 }
+.sub { color: var(--muted); font-size: 13px }
+h1 { font: 500 30px/1.15 var(--display); margin: 0 }
+h2 { font: 600 15px/1.3 var(--sans); margin: 0 }
+button, input { font: inherit; color: inherit }
+button { cursor: pointer }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+
+header.top { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline; justify-content: space-between }
+.meta { font: 12.5px/1.6 var(--mono); color: var(--muted); text-align: right }
+.refresh { display: flex; flex-direction: column; align-items: flex-end; gap: 6px }
+.refresh button { border: 1px solid var(--accent); background: var(--accent); color: var(--panel); border-radius: 7px; padding: 7px 14px; font-weight: 600; font-size: 13.5px }
+.refresh button:disabled { opacity: .6; cursor: progress }
+.refresh .st { font-size: 12.5px; color: var(--muted); max-width: 22rem; text-align: right }
+.refresh .st.bad { color: var(--bad) }
+.refresh pre { font: 11.5px/1.5 var(--mono); color: var(--muted); white-space: pre-wrap; margin: 0; max-width: 28rem; text-align: left }
+@media (max-width: 620px) { .refresh { align-items: flex-start } .refresh .st { text-align: left } }
+@media (max-width: 620px) { .meta { text-align: left } }
+
+/* tab bar */
+nav.tabs { display: flex; gap: 2px; overflow-x: auto; border-bottom: 1px solid var(--line); scrollbar-width: thin }
+nav.tabs button { border: 0; background: none; padding: 9px 14px 10px; font-size: 14px; font-weight: 500; color: var(--muted); white-space: nowrap; border-bottom: 2.5px solid transparent; margin-bottom: -1px }
+nav.tabs button[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600 }
+.tabrow { display: flex; align-items: flex-end; border-bottom: 1px solid var(--line) }
+.tabrow nav.tabs { border-bottom: 0; flex: 1; min-width: 0 }
+.sysmenu { position: relative; flex: none }
+.sysmenu > button { border: 0; background: none; padding: 9px 14px 10px; font-size: 14px; font-weight: 500; color: var(--muted); white-space: nowrap; border-bottom: 2.5px solid transparent }
+.sysmenu > button.on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600 }
+.sysmenu .menu { position: absolute; right: 0; top: 100%; z-index: 20; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 20px rgba(0,0,0,.12); padding: 4px; min-width: 12rem; display: grid }
+.sysmenu .menu[hidden] { display: none }
+.sysmenu .menu button { border: 0; background: none; text-align: left; padding: 8px 12px; border-radius: 6px; font-size: 14px; color: var(--ink) }
+.sysmenu .menu button:hover, .sysmenu .menu button[aria-current="page"] { background: var(--accent-soft); color: var(--accent) }
+.sysmenu .menu .cat { padding: 0 12px 6px; display: block }
+th.sortable { cursor: pointer; user-select: none; white-space: nowrap }
+th.sortable:hover { color: var(--accent) }
+th.sortable .arr { font-size: 11px; margin-left: 3px; opacity: .45 }
+th.sortable.on .arr { opacity: 1; color: var(--accent) }
+td.payee { max-width: 17rem }
+td.notecol { min-width: 14rem; max-width: 26rem }
+.note { display: flex; gap: 4px; align-items: flex-start; flex-wrap: wrap }
+.note .ntext { flex: 1; min-width: 0; white-space: pre-wrap; font-size: 13px }
+.note .nedit { border: 0; background: none; color: var(--muted); padding: 0 4px; font-size: 14px; line-height: 1.2 }
+.note .nedit:hover { color: var(--accent) }
+.tnote:not(.has) { display: inline-flex; margin-left: 4px; vertical-align: baseline }
+.tnote:not(.has) .ntext { display: none }
+.tnote:not(.has) .nedit { font-size: 12px; opacity: 0; transition: opacity .1s }
+tr:hover .tnote .nedit, .tnote .nedit:focus-visible { opacity: 1 }
+@media (hover: none) { .tnote:not(.has) .nedit { opacity: .6 } }
+.tnote.has .ntext { color: var(--ink); background: var(--warn-bg); border-radius: 4px; padding: 1px 6px }
+.note textarea { width: 100%; min-height: 4.5rem; border: 1px solid var(--accent); border-radius: 6px; padding: 6px 8px; font: inherit; font-size: 13px; background: var(--panel); color: var(--ink) }
+.note .nbtns { display: flex; gap: 6px; align-items: center; margin-top: 4px }
+.note .nbtns .more { margin-top: 0 }
+td.payee .cat { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+nav.tabs button .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--bad); margin-left: 6px; vertical-align: 2px }
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center }
+.filters[hidden] { display: none }
+#acct-filter { border: 1px solid var(--line); background: var(--panel); border-radius: 7px; padding: 6px 8px; font-size: 13.5px; max-width: 100%; min-width: 0; width: 22rem }
+tr.pickable { cursor: pointer }
+tr.pickable:hover td, tr.selected td { background: var(--accent-soft) }
+.views { margin-bottom: 2px; justify-self: start; width: fit-content }
+.seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: var(--panel) }
+.seg button { border: 0; background: transparent; padding: 6px 12px; font-size: 13px; color: var(--muted) }
+.seg button + button { border-left: 1px solid var(--line) }
+.seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600 }
+
+.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px }
+@media (max-width: 980px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) } .tile.hero { grid-column: 1 / -1 } }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; display: grid; gap: 4px; align-content: start; min-width: 0 }
+.tile .v { font: 500 28px/1.1 var(--display); font-variant-numeric: lining-nums tabular-nums; overflow-wrap: anywhere }
+.tile.hero .v { font-size: 36px }
+.tile .d { font: 12.5px var(--mono); color: var(--muted) }
+.tile.warn { background: var(--warn-bg); border-color: transparent }
+.tile.warn .v { color: var(--warn) }
+a.tile { color: inherit; text-decoration: none }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; min-width: 0 }
+.panel-h { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; justify-content: space-between; margin-bottom: 12px }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start }
+.grid2 > * { min-width: 0 }
+@media (max-width: 900px) { .grid2 { grid-template-columns: minmax(0, 1fr) } }
+
+.alert { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 8px; font-size: 14px; margin-top: 8px }
+.alert:first-child { margin-top: 0 }
+.alert .ic { font-weight: 700; flex: none; width: 1.2em; text-align: center }
+.alert.bad { background: var(--bad-bg) } .alert.bad .ic { color: var(--bad) }
+.alert.warn { background: var(--warn-bg) } .alert.warn .ic { color: var(--warn) }
+.alert.ok { background: var(--accent-soft) } .alert.ok .ic { color: var(--accent) }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px }
+.chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 3px 11px 3px 8px; font-size: 13px; color: var(--ink) }
+.chip i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex: none }
+.chip[aria-pressed="false"] { color: var(--faint); background: transparent }
+.chip[aria-pressed="false"] i { background: transparent !important; outline: 1.5px solid var(--faint); outline-offset: -1.5px }
+.chart-box { position: relative; height: 320px }
+.chart-box.sm { height: 240px }
+
+.crumb { display: flex; gap: 8px; align-items: center; font-size: 13px; min-height: 22px; margin-bottom: 6px }
+.crumb button { border: 0; background: none; color: var(--accent); padding: 0; font-weight: 600 }
+.bars { display: grid; gap: 2px }
+.bar { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) 6.5rem; gap: 10px; align-items: center; border: 0; background: none; text-align: left; padding: 6px 4px; border-radius: 6px; font-size: 13.5px; width: 100% }
+button.bar:hover, .bar[aria-pressed="true"] { background: var(--accent-soft) }
+.bar .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; gap: 7px; align-items: center }
+.bar .nm i { width: 10px; height: 10px; border-radius: 3px; flex: none }
+.bar .track { height: 10px; background: color-mix(in srgb, var(--line) 55%, transparent); border-radius: 4px; overflow: hidden }
+.bar .fill { display: block; height: 100%; border-radius: 0 4px 4px 0 }
+.bar .amt { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums }
+@media (max-width: 520px) { .bar { grid-template-columns: minmax(0, 8rem) minmax(0, 1fr) 5.5rem } }
+
+.tbl-wrap { overflow-x: auto }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px }
+th { text-align: left; font: 600 11.5px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap }
+td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top }
+td.num, td.nw { white-space: nowrap }
+td.r, th.r { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap }
+tr.total td { font-weight: 600; border-bottom: 0 }
+tr.grp td { font: 600 11.5px var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-top: 14px }
+tr.neg-row td { background: var(--bad-bg) }
+.neg { color: var(--bad) } .pos { color: var(--good) }
+.trend { font-size: 10px; margin-left: 2px } .trend.pos, .trend.neg { font-weight: 600 }
+.info { cursor: help; color: var(--muted); font-size: 12px; margin-left: 3px }
+th.split, td.split { color: var(--muted); font-size: 13px } td.split.neg { color: var(--bad) }
+.badge { display: inline-block; font-size: 11.5px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap }
+.badge.flag, .badge.warn { background: var(--warn-bg); color: var(--warn); border-color: transparent }
+.badge.bad { background: var(--bad-bg); color: var(--bad); border-color: transparent }
+.badge.ok { background: var(--accent-soft); color: var(--accent); border-color: transparent }
+.badge.off { color: var(--faint); border-style: dashed }
+.txn-tools { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center }
+.txn-tools input { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 6px 10px; font-size: 13.5px; min-width: 0; width: 16rem; max-width: 100% }
+.clear { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; color: var(--accent) }
+.more { margin-top: 10px; border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 6px 12px; font-size: 13px }
+.cat { color: var(--muted); font-size: 12.5px }
+.save { border: 1px solid var(--accent); background: var(--accent); color: var(--panel); border-radius: 7px; padding: 7px 16px; font-weight: 600; font-size: 13.5px }
+.save:disabled { opacity: .5; cursor: default }
+.pick { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 6px 8px; font-size: 13.5px; width: 100%; min-width: 14rem }
+.pick.bad { border-color: var(--bad) }
+.pick.good { border-color: var(--accent) }
+.notes { font-size: 13px; color: var(--muted); display: grid; gap: 6px }
+.notes b { color: var(--ink); font-weight: 600 }
+.demo-bar{background:var(--warn-bg,#fff4d6);color:var(--ink,#222);border-bottom:1px solid var(--line,#ddd);padding:8px 16px;font-size:14px;text-align:center}.demo-bar a{color:inherit;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1 id="title">Household Finances</h1>
+      <div class="sub" id="subtitle"></div>
+    </div>
+    <div class="refresh">
+      <button id="refresh-btn" type="button" title="Pull from SimpleFIN, import, and rebuild this page">↻ Refresh from banks</button>
+      <div class="st" id="refresh-st" aria-live="polite"></div>
+      <div class="meta" id="meta"></div>
+    </div>
+  </header>
+
+  <div class="tabrow"><nav class="tabs" role="tablist" aria-label="Sections" id="tabs"></nav><div class="sysmenu" id="sysmenu"></div></div>
+
+  <div class="filters" role="group" aria-label="Filters" id="period-bar">
+    <span class="filters" id="acct-wrap"><span class="label">Account</span>
+      <select id="acct-filter" aria-label="Filter by account"></select>
+      <button class="clear" id="acct-clear" type="button" hidden>All accounts ✕</button></span>
+    <span class="filters" id="period-wrap"><span class="label">Period</span>
+      <span class="seg" id="periods"></span></span>
+  </div>
+
+  <!-- ============================== HOME -->
+  <section class="tab" id="tab-home" role="tabpanel">
+    <div class="tiles" id="home-tiles"></div>
+    <div class="grid2">
+      <section class="panel"><div class="panel-h"><h2>Cash check · next 14 days</h2><span class="sub">Bank balances after the bills and pay the feed expects</span></div><div id="alerts"></div></section>
+      <section class="panel"><div class="panel-h"><h2>Due in the next 7 days</h2><a class="sub" href="#bills">All bills ›</a></div><div class="tbl-wrap"><table id="due7"></table></div></section>
+    </div>
+    <div class="grid2">
+      <section class="panel"><div class="panel-h"><h2>Net worth tracked here</h2><span class="sub">Connected accounts, holdings and statement balances</span></div><div class="bars" id="nw-bars"></div></section>
+      <section class="panel"><div class="panel-h"><h2>Income and spending by month</h2><span class="sub">Personal; * partial month</span></div>
+        <div class="legend" id="ie-legend"></div><div class="chart-box sm"><canvas id="ie-chart" role="img" aria-label="Income and personal spending by month"></canvas></div></section>
+    </div>
+    <section class="panel"><div class="panel-h"><h2>Accounts</h2><span class="sub">Connected accounts update with each SimpleFIN pull</span></div><div class="tbl-wrap"><table id="accounts"></table></div></section>
+  </section>
+
+  <!-- ============================== SPENDING -->
+  <section class="tab" id="tab-spending" role="tabpanel" hidden>
+    <div class="tiles" id="spend-tiles"></div>
+    <section class="panel">
+      <div class="panel-h"><h2>Monthly spending, personal</h2><span class="sub">Rentals, transfers and family pass-through left out. Click a bar to open that month.</span></div>
+      <div class="legend" id="legend"></div>
+      <div class="chart-box"><canvas id="chart" role="img" aria-label="Stacked bars of personal spending by month and category"></canvas></div>
+    </section>
+    <div class="grid2">
+      <section class="panel">
+        <div class="panel-h"><h2 id="cat-title">Where it went</h2><span class="sub">Click a row to see its transactions</span></div>
+        <div class="crumb" id="crumb"></div><div class="bars" id="bars"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-h"><h2 id="payee-title">Top payees</h2><span class="sub">Personal spending</span></div>
+        <div class="bars" id="payees"></div>
+      </section>
+    </div>
+    <section class="panel">
+      <div class="panel-h"><h2>Compared with 2025</h2><span class="sub" id="cmp-sub">From Quicken's 2025 category report; full months only</span></div>
+      <div class="tbl-wrap"><table id="cmp"></table></div>
+    </section>
+    <section class="panel">
+      <div class="panel-h"><h2 id="txn-title">Transactions</h2>
+        <div class="txn-tools"><span id="txn-filter"></span><input id="search" type="search" placeholder="Search payee, category, account" aria-label="Search transactions"></div></div>
+      <div class="tbl-wrap"><table id="txns"></table></div>
+      <button class="more" id="more" hidden>Show all</button>
+    </section>
+  </section>
+
+  <!-- ============================== BILLS & INCOME -->
+  <!-- ============================== SORT -->
+  <section class="tab" id="tab-sort" role="tabpanel" hidden>
+    <section class="panel">
+      <div class="panel-h"><h2 id="sort-title">Sort transactions</h2>
+        <div class="txn-tools"><span class="sub" id="sort-st" aria-live="polite"></span><button class="save" id="sort-save" type="button" disabled>Save</button></div></div>
+      <p class="sub" style="margin:0 0 10px">Type in the Category box and pick from the list, then press Save. For a new category, type it under an existing group (e.g. <i>Home › Pool service</i>); it's created when you save. Leave a row blank to skip it. <b>Every time</b> sorts this payee automatically from now on.</p>
+      <datalist id="cats"></datalist>
+      <div class="tbl-wrap"><table id="sort"></table></div>
+    </section>
+  </section>
+
+  <section class="tab" id="tab-bills" role="tabpanel" hidden>
+    <div class="seg views" id="bill-views" role="group" aria-label="View"></div>
+    <div class="tab" id="bv-forecast">
+      <section class="panel"><div class="panel-h"><h2>All accounts</h2><span class="sub">Click an account to see its forecast. Lowest point in the next 35 days.</span></div><div class="tbl-wrap"><table id="bill-accts"></table></div></section>
+      <section class="panel" id="fc-detail"></section>
+    </div>
+    <div class="tab" id="bv-bills" hidden>
+      <section class="panel"><div class="panel-h"><h2 id="bills-title">Bills · next 35 days</h2><span class="sub">Repeating payments predicted from the feed. Transfers between your accounts left out.</span></div><div class="tbl-wrap"><table id="bills-list"></table></div></section>
+      <section class="panel md-only"><div class="panel-h"><h2>Mail Desk to-dos</h2><span class="sub">Read-only. Mark items Paid/Done on the Mail Desk page</span></div><div class="tbl-wrap"><table id="todo"></table></div></section>
+      <section class="panel md-only"><div class="panel-h"><h2>Mail Desk bills</h2><span class="sub" id="mail-src"></span></div><div class="tbl-wrap"><table id="mail"></table></div></section>
+    </div>
+    <div class="tab" id="bv-income" hidden>
+      <section class="panel"><div class="panel-h"><h2 id="income-title">Income expected · next 35 days</h2><span class="sub">Pay and rent predicted from the feed</span></div><div class="tbl-wrap"><table id="income-list"></table></div></section>
+      <section class="panel"><div class="panel-h"><h2>Income received by month</h2><span class="sub">Household books; * partial month</span></div><div class="tbl-wrap"><table id="income-months"></table></div></section>
+    </div>
+  </section>
+
+  <!-- ============================== CREDIT CARDS -->
+  <section class="tab" id="tab-cards" role="tabpanel" hidden>
+    <div class="tiles" id="card-tiles"></div>
+    <section class="panel"><div class="panel-h"><h2>Household cards</h2><span class="sub">Balance from the feed when connected; due date, amount and rate from the latest <span class="stmt-src">Mail Desk</span> statement</span></div><div class="tbl-wrap"><table id="cards-home"></table></div></section>
+    <section class="panel"><div class="panel-h"><h2>Business and family cards</h2><span class="sub">Not in the household books</span></div><div class="tbl-wrap"><table id="cards-other"></table></div></section>
+  </section>
+
+  <!-- ============================== ACCOUNTS -->
+  <section class="tab" id="tab-accounts" role="tabpanel" hidden>
+    <div class="tiles" id="acct-tiles"></div>
+    <section class="panel"><div class="panel-h"><h2>All accounts</h2><span class="sub">Where each balance comes from, and whether it's in the household books</span></div><div class="tbl-wrap"><table id="acct-table"></table></div></section>
+  </section>
+
+  <!-- ============================== CATEGORIES -->
+  <section class="tab" id="tab-categories" role="tabpanel" hidden>
+    <div class="tiles" id="cat-tiles"></div>
+    <section class="panel"><div class="panel-h"><h2>Categories</h2>
+      <div class="txn-tools"><input id="cat-q" type="search" placeholder="Search categories" aria-label="Search categories"></div></div>
+      <p class="sub" style="margin:0 0 10px">Every income and expense category in the books, with how much has gone through it since the feed started. Add a new one on the Sort tab by typing it under an existing group.</p>
+      <div class="tbl-wrap"><table id="cat-table"></table></div></section>
+  </section>
+
+  <!-- ============================== DOWNLOADS -->
+  <section class="tab" id="tab-downloads" role="tabpanel" hidden>
+    <section class="panel"><div class="panel-h"><h2>Bank connections</h2><span class="sub">SimpleFIN, updated by the Refresh button</span></div><div class="tbl-wrap"><table id="dl-sources"></table></div></section>
+    <div class="grid2">
+      <section class="panel md-only"><div class="panel-h"><h2>Mail Desk</h2><span class="sub">Files exchanged with Mail Desk</span></div><div class="tbl-wrap"><table id="dl-mail"></table></div></section>
+      <section class="panel"><div class="panel-h"><h2>Entered by hand or not connected</h2><span class="sub">These don't update on their own</span></div><div class="tbl-wrap"><table id="dl-manual"></table></div></section>
+    </div>
+    <section class="panel"><div class="panel-h"><h2>Download history</h2><span class="sub">Each pull: how many lines came in and how many were new</span></div><div class="tbl-wrap"><table id="dl-log"></table></div></section>
+  </section>
+
+  <!-- ============================== INVESTING -->
+  <section class="tab" id="tab-investing" role="tabpanel" hidden>
+    <div class="tiles" id="inv-tiles"></div>
+    <div class="grid2">
+      <section class="panel"><div class="panel-h"><h2>Accounts</h2><span class="sub" id="inv-src"></span></div><div class="tbl-wrap"><table id="inv-accts"></table></div></section>
+      <section class="panel"><div class="panel-h"><h2>Largest holdings</h2><span class="sub">All accounts combined, market value</span></div><div class="bars" id="holdings"></div></section>
+    </div>
+    <section class="panel"><div class="panel-h"><h2>Advisory fees</h2><span class="sub">What the advisors charge, separate from fund expenses inside each fund</span></div>
+      <div class="tbl-wrap"><table id="fees"></table></div></section>
+    <section class="panel notes" id="inv-notes"></section>
+  </section>
+
+  <!-- ============================== PROPERTY & DEBT -->
+  <section class="tab" id="tab-property" role="tabpanel" hidden>
+    <div class="tiles" id="pd-tiles"></div>
+    <section class="panel"><div class="panel-h"><h2>Real estate</h2><span class="sub">Household share; values from the Net Worth model</span></div><div class="tbl-wrap"><table id="props"></table></div></section>
+    <section class="panel"><div class="panel-h"><h2>Debts</h2><span class="sub">Owed now; "paid last month" from the feed</span></div><div class="tbl-wrap"><table id="debts"></table></div></section>
+  </section>
+
+  <!-- ============================== RENTAL PROPERTY -->
+  <section class="tab" id="tab-rentals" role="tabpanel" hidden>
+    <section class="panel"><div class="panel-h"><h2 id="rent-title">Rental properties</h2><span class="sub">Mortgage = full payment, split into principal, interest and escrow. Principal is paid-down debt: it adds to net worth</span></div><div class="tbl-wrap"><table id="rentals"></table></div><p class="sub" id="rent-split-note" style="margin:8px 4px 0"></p></section>
+    <section class="panel"><div class="panel-h"><h2>Net cash flow by month</h2><span class="sub">Rent − costs − mortgage, per property</span></div><div class="tbl-wrap"><table id="rent-months"></table></div></section>
+    <section class="panel"><div class="panel-h"><h2>Rent compared with 2025</h2><span class="sub" id="rent-cmp-sub">Quicken 2025 rent by property tag</span></div><div class="tbl-wrap"><table id="rent-cmp"></table></div></section>
+    <section class="panel"><div class="panel-h"><h2>Costs by Schedule E line</h2><span class="sub">Selected period, per property</span></div><div class="tbl-wrap"><table id="rent-lines"></table></div></section>
+    <section class="panel notes" id="rental-note"><div></div></section>
+  </section>
+
+  <!-- ============================== BUSINESS -->
+  <section class="tab" id="tab-business" role="tabpanel" hidden>
+    <section class="panel"><div class="panel-h"><h2 id="pass-title">Money passing through</h2><span class="sub">Not spending: your businesses, family care, trust money</span></div><div class="tbl-wrap"><table id="pass"></table></div></section>
+    <section class="panel"><div class="panel-h"><h2>By month · net paid out</h2><span class="sub">Positive = left the household</span></div><div class="tbl-wrap"><table id="pass-months"></table></div></section>
+  </section>
+
+  <section class="panel notes" id="notes"></section>
+</div>
+
+<script>
+const D = /*__DATA__*/null;
+// Household-specific words come from config/settings.json (D.settings), so this page is the same for every household.
+const SET = D.settings, TXT = SET.text;
+const STMT = SET.mailDesk ? "Mail Desk statement" : "Statement";
+document.title = SET.title + (SET.demo ? " · demo" : "");
+document.getElementById("title").textContent = SET.title;
+if (!SET.mailDesk) document.querySelectorAll(".md-only").forEach(e => { e.hidden = true });  // hidden, not removed: renderers still fill them
+document.querySelectorAll(".stmt-src").forEach(e => { if (!SET.mailDesk) e.remove() });
+if (TXT.rental) document.querySelector("#rental-note div").innerHTML = TXT.rental; else document.getElementById("rental-note").hidden = true;
+if (SET.demo) {
+  // Read-only demo: nothing is saved, and the page says so instead of asking for the server.
+  document.body.insertAdjacentHTML("afterbegin", `<div class="demo-bar">Demo with a fictional family: every name, account and amount is made up.
+    Saving, sorting and Refresh are switched off here; they work in your own copy. <a href="${String(TXT.demo_link || "#").replace(/"/g, "&quot;")}">Get your own copy</a></div>`);
+  const realFetch = window.fetch;
+  window.fetch = (url, opt) => (opt && opt.method === "POST") || /refresh\/status/.test(url)
+    ? Promise.resolve(new Response(JSON.stringify({ error: "This is a read-only demo: in your own copy this saves." }), { status: 403, headers: { "Content-Type": "application/json" } }))
+    : realFetch(url, opt);
+}
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (v, d = 0) => (v < 0 ? "−" : "") + "$" + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const mlabel = m => MON[+m.slice(5, 7) - 1] + " " + m.slice(0, 4);
+const mshort = m => MON[+m.slice(5, 7) - 1];
+const big = v => Math.abs(v) >= 1e6 ? (v < 0 ? "−" : "") + "$" + (Math.abs(v) / 1e6).toFixed(2) + "M" : fmt(v);
+const dshort = d => MON[+d.slice(5, 7) - 1] + " " + (+d.slice(8, 10));
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const pretty = a => a.split(":").slice(1).join(" › ").replace(/-/g, " ");
+const acctName = a => a.split(":").pop().replace(/-/g, " ");
+const today = D.generated;
+const addDays = (d, n) => { const x = new Date(d + "T12:00"); x.setDate(x.getDate() + n); return x.toISOString().slice(0, 10) };
+
+// ---------------------------------------------------------------- spending model
+const PASS = new Set(D.passThrough.map(x => x.acct));  // money handled for someone else ("pass_through" in settings) isn't spending
+const isSpend = a => a.startsWith("Expenses:") && !a.startsWith("Expenses:Rental") && !PASS.has(a);
+const isIncome = a => a.startsWith("Income:") && !a.startsWith("Income:Rental");
+const group = a => a === "Expenses:Uncategorized" ? "Not yet sorted" : a.split(":")[1].replace(/-/g, " ");
+const sub = a => a.split(":").slice(2).join(" › ").replace(/-/g, " ") || group(a);
+const month = d => d.slice(0, 7);
+const MONTHS = [...new Set(D.txns.map(t => month(t.d)))].sort();
+const lastDay = D.txns.length ? D.txns[D.txns.length - 1].d : today;
+// The current month counts as closed on its last day (rent, mortgages and pay are in by then).
+const monthEnded = d => { const x = new Date(d + "T12:00"); x.setDate(x.getDate() + 1); return x.getDate() === 1 };
+const partial = m => (m === month(D.start) && D.start.slice(8) !== "01") || (m === month(today) && !monthEnded(today));
+const spendRows = [];
+D.txns.forEach((t, i) => t.post.forEach(([a, v]) => { if (isSpend(a)) spendRows.push({ m: month(t.d), acct: a, v, i }) }));
+const totals = {};
+spendRows.forEach(r => { const g = group(r.acct); if (g !== "Not yet sorted") totals[g] = (totals[g] || 0) + r.v });
+const TOP = Object.keys(totals).sort((a, b) => totals[b] - totals[a]).slice(0, 7);
+const colorOf = g => g === "Not yet sorted" ? css("--warn") : TOP.includes(g) ? css("--s" + (TOP.indexOf(g) + 1)) : css("--other");
+const series = g => g === "Not yet sorted" ? g : TOP.includes(g) ? g : "Other";
+const SERIES = [...TOP, "Other", "Not yet sorted"];
+
+// ---------------------------------------------------------------- state and tabs
+const TABS = [["home", "Home"], ["spending", "Spending"], ["sort", "Sort"], ["bills", "Bills & Income"], ["cards", "Credit Cards"], ["investing", "Investing"], ["property", "Property & Debt"], ["rentals", "Rental Property"], ["business", "Business"]];
+const SYSTEM = [["accounts", "Accounts"], ["categories", "Categories"], ["downloads", "Downloads"]];  // under the System menu
+const ALL_TABS = TABS.concat(SYSTEM);
+const PERIOD_TABS = new Set(["spending", "rentals", "business"]);
+const NO_FILTER_TABS = new Set(["accounts", "downloads", "categories"]);
+const S = { tab: "home", period: MONTHS.filter(m => !partial(m)).slice(-1)[0] || MONTHS[MONTHS.length - 1],
+            grp: null, cat: null, hidden: new Set(), q: "", showAll: false, acct: "all", billView: "forecast", fc: null };
+const inPeriod = d => S.period === "all" || month(d) === S.period;
+const periodName = () => S.period === "all" ? "Since " + dshort(D.start) : mlabel(S.period) + (partial(S.period) ? " (partial)" : "");
+// The account filter: a transaction passes if the chosen account is on either side of it.
+const acctOK = t => S.acct === "all" || t.post.some(([a]) => a === S.acct);
+const filtered = () => S.acct !== "all";
+function sumWhere(test, when = inPeriod) {
+  let s = 0;
+  D.txns.forEach(t => { if (when(t.d) && acctOK(t)) t.post.forEach(([a, v]) => { if (test(a, v, t)) s += v }) });
+  return s;
+}
+
+// ---------------------------------------------------------------- shared numbers
+const bankAccts = D.accounts.filter(a => a.group === "Bank" && a.connected);
+const cash = bankAccts.reduce((s, a) => s + a.bal, 0);
+const cardsOwed = D.accounts.filter(a => a.group === "Card" && (a.connected || a.statement)).reduce((s, a) => s + a.bal, 0);
+const connLoans = D.accounts.filter(a => (a.group === "Loan" || a.group === "Mortgage") && a.connected);
+const invTotal = D.invest.accounts.reduce((s, a) => s + a.bal, 0);
+const PD_ALL = D.propertyDebt;
+const PD = PD_ALL.filter(r => r.entity !== "LLC");  // household only; LLC buildings shown apart
+const PD_LLC = PD_ALL.filter(r => r.entity === "LLC");
+const propValue = PD.filter(r => r.kind === "property").reduce((s, r) => s + r.value * r.share, 0);
+const debtOwed = PD.filter(r => r.kind !== "property").reduce((s, r) => s + r.value * r.share, 0) - connLoans.reduce((s, a) => s + a.bal, 0);
+const netWorth = cash + invTotal + propValue - debtOwed + cardsOwed;
+const review = D.txns.filter(t => t.f === "!").length;
+
+// Projection of each bank account (household and set-aside) through its predicted items.
+function projection(days) {
+  const end = addDays(today, days);
+  const out = {};
+  D.forecast.forEach(f => {
+    const o = out[f.acct] = { ...f, now: f.bal, low: f.bal, lowDate: today, lowItem: null, rows: [] };
+    let run = f.bal;
+    f.items.filter(r => r.d <= end).forEach(r => {
+      run += r.a;
+      o.rows.push({ ...r, after: run });
+      if (run < o.low) { o.low = run; o.lowDate = r.d; o.lowItem = r }
+    });
+    o.end = run;
+  });
+  return out;
+}
+const watched = o => SET.watched_owners.includes(o.owner);  // alerts cover these
+
+// ---------------------------------------------------------------- header, tabs, periods
+$("subtitle").textContent = SET.subtitle;
+$("meta").innerHTML = `Updated ${esc(D.generated)}<br>Books from ${esc(D.start)} · ${D.txns.length} transactions`;
+function renderTabs() {
+  const p14 = projection(14);
+  const short = Object.values(p14).some(o => watched(o) && o.low < 0);
+  $("tabs").innerHTML = TABS.map(([k, l]) => `<button role="tab" aria-selected="${S.tab === k}" aria-controls="tab-${k}" data-k="${k}">${l}${k === "bills" && short ? '<span class="dot" title="An account runs short"></span>' : ""}</button>`).join("");
+  $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => { location.hash = b.dataset.k });
+  const sys = SYSTEM.find(([k]) => k === S.tab);
+  $("sysmenu").innerHTML = `<button type="button" class="${sys ? "on" : ""}" aria-haspopup="true" aria-expanded="false">System${sys ? " · " + sys[1] : ""} ▾</button>
+    <div class="menu" role="menu" hidden>${SYSTEM.map(([k, l]) => `<button role="menuitem" data-k="${k}" ${S.tab === k ? 'aria-current="page"' : ""}>${l}</button>`).join("")}</div>`;
+  const [sb, menu] = $("sysmenu").children;
+  sb.onclick = e => { e.stopPropagation(); menu.hidden = !menu.hidden; sb.setAttribute("aria-expanded", !menu.hidden) };
+  menu.querySelectorAll("button").forEach(b => b.onclick = () => { menu.hidden = true; location.hash = b.dataset.k });
+  ALL_TABS.forEach(([k]) => $("tab-" + k).hidden = S.tab !== k);
+  $("period-wrap").hidden = !PERIOD_TABS.has(S.tab);
+  $("acct-wrap").hidden = NO_FILTER_TABS.has(S.tab);
+  $("period-bar").hidden = $("period-wrap").hidden && $("acct-wrap").hidden;
+}
+// The books' short name for an account ("Visa 1234"); the bank's own name can differ (a reissued card number).
+const regName = r => (D.accounts.find(a => a.acct === r.key) || {}).name || r.name.replace(/WELLS FARGO /, "WF ");
+function renderFilter() {
+  const groups = [["Bank", "Bank accounts"], ["Credit card", "Credit cards"], ["Loan", "Loans"], ["Investment", "Investments"]];
+  $("acct-filter").innerHTML = `<option value="all">All accounts</option>` + groups.map(([k, label]) => {
+    const rows = D.registry.filter(r => r.kind === k && (r.bal || r.books === "In the books"));
+    return `<optgroup label="${label}">` + rows.map(r => `<option value="${esc(r.key)}">${esc(regName(r).slice(0, 44))}${r.owner && !r.owner.startsWith(SET.household) ? " · " + esc(r.owner.slice(0, 18)) : ""}</option>`).join("") + `</optgroup>`;
+  }).join("");
+  $("acct-filter").value = S.acct;
+  $("acct-filter").onchange = e => { S.acct = e.target.value; S.fc = null; S.grp = S.cat = null; S.showAll = false; renderAll() };
+  $("acct-clear").hidden = !filtered();
+  $("acct-clear").onclick = () => { S.acct = "all"; S.fc = null; renderAll() };
+}
+function renderPeriods() {
+  const opts = [...MONTHS.map(m => [m, mshort(m) + (partial(m) ? "*" : "")]), ["all", "All"]];
+  $("periods").innerHTML = opts.map(([k, l]) => `<button aria-pressed="${S.period === k}" data-k="${k}" title="${k === "all" ? "Everything since " + D.start : mlabel(k) + (partial(k) ? " (partial month)" : "")}">${l}</button>`).join("");
+  $("periods").querySelectorAll("button").forEach(b => b.onclick = () => { S.period = b.dataset.k; S.grp = S.cat = null; S.showAll = false; renderAll() });
+}
+
+// ---------------------------------------------------------------- HOME
+let ieChart;
+function renderHome() {
+  const last30 = d => d > addDays(today, -30);
+  const spent30 = sumWhere(a => isSpend(a), last30);
+  const sel = D.registry.find(r => r.key === S.acct);
+  const in30 = D.txns.filter(t => last30(t.d) && acctOK(t)).reduce((s, t) => { const v = (t.post.find(([a]) => a === S.acct) || [0, 0])[1]; return s + (v > 0 ? v : 0) }, 0);
+  const out30 = D.txns.filter(t => last30(t.d) && acctOK(t)).reduce((s, t) => { const v = (t.post.find(([a]) => a === S.acct) || [0, 0])[1]; return s + (v < 0 ? -v : 0) }, 0);
+  $("home-tiles").innerHTML = filtered() ? `
+    <div class="tile hero"><span class="label">${esc((sel ? sel.name : S.acct).slice(0, 34))}</span><span class="v num">${sel && sel.bal != null ? fmt(sel.bal, 2) : "—"}</span><span class="d">${sel ? esc(sel.source) + (sel.asOf ? " · " + dshort(sel.asOf) : "") : ""}</span></div>
+    <div class="tile"><span class="label">In · last 30 days</span><span class="v num">${fmt(in30)}</span><span class="d">into this account</span></div>
+    <div class="tile"><span class="label">Out · last 30 days</span><span class="v num">${fmt(out30)}</span><span class="d">out of this account</span></div>
+    <div class="tile"><span class="label">Spent · last 30 days</span><span class="v num">${fmt(spent30)}</span><span class="d">personal categories</span></div>
+    <a class="tile ${review ? "warn" : ""}" href="#sort"><span class="label">To sort</span><span class="v num">${D.txns.filter(t => t.f === "!" && acctOK(t)).length}</span><span class="d">in this account</span></a>` : `
+    <div class="tile hero"><span class="label">Net worth tracked</span><span class="v num" title="${fmt(netWorth)}">${big(netWorth)}</span><span class="d">see the breakdown below</span></div>
+    <div class="tile"><span class="label">Cash in bank</span><span class="v num">${fmt(cash)}</span><span class="d">${bankAccts.length} connected accounts</span></div>
+    <div class="tile"><span class="label">Cards owed</span><span class="v num">${fmt(-cardsOwed)}</span><span class="d">feed + ${STMT.toLowerCase()}s</span></div>
+    <div class="tile"><span class="label">Spent · last 30 days</span><span class="v num">${fmt(spent30)}</span><span class="d">personal</span></div>
+    <a class="tile ${review ? "warn" : ""}" href="#sort" id="home-review"><span class="label">To sort</span><span class="v num">${review}</span><span class="d">${review ? "flagged transactions" : "nothing flagged"}</span></a>`;
+
+  // cash alerts
+  const p = projection(14);
+  const lines = Object.values(p).filter(o => filtered() ? o.acct === S.acct : watched(o)).sort((a, b) => a.low - b.low).map(o => {
+    const nm = o.name;
+    if (o.low < 0) return `<div class="alert bad"><span class="ic">!</span><div><b>${esc(nm)} needs about ${fmt(-o.low)} moved in by ${dshort(o.lowDate)}</b>: ${fmt(o.now)} today, then the expected bills${o.lowItem ? ` through ${esc(o.lowItem.p)} (${fmt(o.lowItem.a)})` : ""} take it to ${fmt(o.low)}.</div></div>`;
+    if (o.low < 500 && o.rows.length) return `<div class="alert warn"><span class="ic">!</span><div><b>${esc(nm)} gets thin</b>: lowest ${fmt(o.low)} on ${dshort(o.lowDate)}.</div></div>`;
+    return "";
+  }).join("");
+  $("alerts").innerHTML = lines || `<div class="alert ok"><span class="ic">✓</span><div>Every connected bank account stays above $500 through ${dshort(addDays(today, 14))}.</div></div>`;
+
+  // due in 7 days
+  const due = D.forecast.filter(f => filtered() ? f.acct === S.acct : watched(f)).flatMap(f => f.items)
+    .filter(r => r.d <= addDays(today, 7) && r.a < 0).sort((a, b) => a.d.localeCompare(b.d));
+  $("due7").innerHTML = `<thead><tr><th>Date</th><th>Bill</th><th>Paid from</th><th class="r">Amount</th></tr></thead><tbody>` +
+    (due.length ? due.map(r => `<tr><td class="num">${dshort(r.d)}</td><td>${esc(r.p)}${r.d < today ? ` <span class="badge warn">not posted yet</span>` : ""}<div class="cat">${esc(r.cat ? pretty(r.cat) : "")}</div></td><td class="cat nw">${esc(acctName(r.b))}</td><td class="r">${fmt(-r.a, 2)}</td></tr>`).join("")
+               : `<tr><td colspan="4" class="sub">Nothing expected this week.</td></tr>`) + `</tbody>`;
+
+  // net worth bars
+  const items = [["Cash in bank", cash], ["Investments", invTotal], ["Real estate", propValue],
+                 ["Loans & lines", -debtOwed], ["Credit cards", cardsOwed]];
+  const max = Math.max(...items.map(([, v]) => Math.abs(v)));
+  $("nw-bars").innerHTML = items.map(([n, v]) => `<div class="bar"><span class="nm">${esc(n)}</span><span class="track"><span class="fill" style="width:${Math.abs(v) / max * 100}%;background:${v < 0 ? css("--bad") : css("--accent")}"></span></span><span class="amt ${v < 0 ? "neg" : ""}">${fmt(v)}</span></div>`).join("") +
+    `<div class="bar" style="border-top:1px solid var(--line);margin-top:4px;padding-top:8px"><span class="nm"><b>Net worth tracked</b></span><span></span><span class="amt"><b>${fmt(netWorth)}</b></span></div>
+     ${TXT.net_worth_missing ? `<p class="sub" style="margin:8px 4px 0">${TXT.net_worth_missing}</p>` : ""}`;
+
+  // income vs spending
+  const inc = MONTHS.map(m => -sumWhere(a => isIncome(a), d => month(d) === m));
+  const spe = MONTHS.map(m => sumWhere(a => isSpend(a), d => month(d) === m));
+  const S2 = [["Income", css("--s1")], ["Spending", css("--s2")]];
+  $("ie-legend").innerHTML = S2.map(([n, c]) => `<span class="chip"><i style="background:${c}"></i>${n}</span>`).join("");
+  if (ieChart) ieChart.destroy();
+  ieChart = new Chart($("ie-chart"), {
+    type: "bar",
+    data: { labels: MONTHS.map(m => mshort(m) + (partial(m) ? "*" : "")),
+            datasets: [{ label: "Income", data: inc, backgroundColor: S2[0][1], borderRadius: 4, maxBarThickness: 36 },
+                       { label: "Spending", data: spe, backgroundColor: S2[1][1], borderRadius: 4, maxBarThickness: 36 }] },
+    options: baseOpts(c => ` ${c.dataset.label}: ${fmt(c.raw)}`),
+  });
+
+  // accounts
+  const groups = [["Bank", "Bank accounts"], ["Cash", "Venmo & PayPal"], ["Card", "Credit cards"], ["Loan", "Loans & lines"], ["Mortgage", "Mortgages"]];
+  $("accounts").innerHTML = `<thead><tr><th>Account</th><th>Institution</th><th>Status</th><th class="r">Balance</th></tr></thead><tbody>` +
+    groups.map(([g, title]) => {
+      const rows = D.accounts.filter(a => a.group === g);
+      if (!rows.length) return "";
+      return `<tr class="grp"><td colspan="4">${title}</td></tr>` + rows.map(a => {
+        const status = a.connected ? `<span class="badge">connected${a.asOf ? " · " + dshort(a.asOf) : ""}</span>`
+                     : a.statement ? `<span class="badge" title="${esc(a.file || "")}">${STMT} · ${dshort(a.asOf)}</span>` : `<span class="badge off">not connected</span>`;
+        const bal = a.connected || a.statement ? `<td class="r ${a.bal < 0 ? "neg" : ""}">${fmt(a.bal, 2)}</td>` : `<td class="r sub">—</td>`;
+        return `<tr><td>${esc(a.name)}</td><td class="cat">${esc(a.inst)}</td><td>${status}</td>${bal}</tr>`;
+      }).join("") + (g === "Mortgage" ? llcMortRows() : "");
+    }).join("") + `</tbody>`;
+}
+// LLC loans: not in the household book, so they come from property-debt.csv (statement balances).
+function llcMortRows() {
+  const L = PD_LLC.filter(r => r.kind !== "property");
+  return L.map(r => `<tr><td>${esc(r.name)} <span class="cat">· LLC, not in household net worth</span></td><td class="cat">${esc(r.source || "")}</td>
+    <td><span class="badge" title="${esc(r.file || "")}">${/Mail Desk/.test(r.source) ? STMT : "statement"} · ${dshort(r["as of"])}</span></td>
+    <td class="r neg">${fmt(-r.value, 2)}</td></tr>`).join("");
+}
+
+function baseOpts(label, stacked = false) {
+  return {
+    responsive: true, maintainAspectRatio: false, animation: false,
+    interaction: { mode: "index", intersect: false },
+    scales: {
+      x: { stacked, grid: { display: false }, ticks: { color: css("--muted"), font: { family: "IBM Plex Mono" } }, border: { color: css("--line") } },
+      y: { stacked, grid: { color: css("--line") }, border: { display: false },
+           ticks: { color: css("--muted"), font: { family: "IBM Plex Mono" }, callback: v => "$" + (Math.abs(v) >= 1000 ? (v / 1000) + "k" : v) } },
+    },
+    plugins: {
+      legend: { display: false },
+      tooltip: { backgroundColor: css("--panel"), titleColor: css("--ink"), bodyColor: css("--ink"), borderColor: css("--line"), borderWidth: 1,
+                 padding: 10, bodyFont: { family: "IBM Plex Mono" }, callbacks: { label } },
+    },
+  };
+}
+
+// ---------------------------------------------------------------- SPENDING
+let chart;
+function renderSpending() {
+  const spend = sumWhere(a => isSpend(a));
+  const income = -sumWhere(a => isIncome(a));
+  const unsorted = sumWhere(a => a === "Expenses:Uncategorized");
+  $("spend-tiles").innerHTML = `
+    <div class="tile hero"><span class="label">Spent · ${esc(periodName())}</span><span class="v num">${fmt(spend)}</span><span class="d">personal, excl. rentals & transfers</span></div>
+    <div class="tile"><span class="label">Income</span><span class="v num">${fmt(income)}</span><span class="d">${esc(TXT.income_hint)}</span></div>
+    <div class="tile"><span class="label">Left over</span><span class="v num ${income - spend < 0 ? "neg" : ""}">${fmt(income - spend)}</span><span class="d">income − spending</span></div>
+    <div class="tile"><span class="label">Biggest category</span><span class="v" style="font-size:22px">${esc(biggest())}</span><span class="d">this period</span></div>
+    <div class="tile ${unsorted ? "warn" : ""}"><span class="label">Not yet sorted</span><span class="v num">${fmt(unsorted)}</span><span class="d">see the Sort tab</span></div>`;
+  renderChart(); renderBars(); renderPayees(); renderTxns(); renderCompare();
+}
+// 2025 baseline (Quicken). Same calendar months in both years, so seasons line up.
+const FULL = MONTHS.filter(m => !partial(m));
+const lastYear = m => (+m.slice(0, 4) - 1) + m.slice(4);
+function renderCompare() {
+  if (!D.baseline.length || !FULL.length) { $("cmp").innerHTML = `<tr><td class="sub">No 2025 baseline loaded (tools/quicken_baseline.py).</td></tr>`; return }
+  if (filtered()) { $("cmp").innerHTML = `<tr><td class="sub">Shown for all accounts only: Quicken's 2025 totals aren't split by account here.</td></tr>`; return }
+  const months25 = FULL.map(lastYear), n = FULL.length;
+  const y25 = {}, all25 = {}, y26 = {};
+  D.baseline.filter(r => !r.g.startsWith("-") && r.g !== "Rental").forEach(r => {
+    const g = r.g.replace(/-/g, " ");
+    all25[g] = (all25[g] || 0) - r.a;
+    if (months25.includes(r.m)) y25[g] = (y25[g] || 0) - r.a;
+  });
+  spendRows.forEach(r => { if (FULL.includes(r.m)) { const g = group(r.acct); y26[g] = (y26[g] || 0) + r.v } });
+  const groups = [...new Set([...Object.keys(all25), ...Object.keys(y26)])].sort((a, b) => ((all25[b] || 0) - (all25[a] || 0)));
+  const span = `${mshort(FULL[0])}–${mshort(FULL[n - 1])}`;
+  $("cmp-sub").textContent = `2026 ${span} (${n} full month${n === 1 ? "" : "s"}) against the same months of 2025 and 2025's monthly average. From Quicken's 2025 category report.`;
+  const chg = (a, b) => { const d = a - b; return `<td class="r ${d > 0 ? "neg" : d < 0 ? "pos" : ""}">${Math.abs(d) < 1 ? "—" : (d > 0 ? "+" : "−") + fmt(Math.abs(d))}</td>` };
+  const row = (g, a26, a25, avg) => `<tr><td>${esc(g)}</td><td class="r">${fmt(avg)}</td><td class="r">${fmt(a25)}</td><td class="r">${fmt(a26)}</td>${chg(a26, a25)}</tr>`;
+  const T = { a26: 0, a25: 0, avg: 0 };
+  $("cmp").innerHTML = `<thead><tr><th>Group</th><th class="r">2025 avg / month</th><th class="r">2025 ${span}</th><th class="r">2026 ${span}</th><th class="r">Change</th></tr></thead><tbody>` +
+    groups.map(g => { const a26 = y26[g] || 0, a25 = y25[g] || 0, avg = (all25[g] || 0) / 12; T.a26 += a26; T.a25 += a25; T.avg += avg; return row(g, a26, a25, avg) }).join("") +
+    `<tr class="total"><td>Total</td><td class="r">${fmt(T.avg)}</td><td class="r">${fmt(T.a25)}</td><td class="r">${fmt(T.a26)}</td>${chg(T.a26, T.a25)}</tr></tbody>`;
+}
+function biggest() {
+  const t = {};
+  spendRows.forEach(r => { if (inPeriod(D.txns[r.i].d) && acctOK(D.txns[r.i]) && r.acct !== "Expenses:Uncategorized") t[group(r.acct)] = (t[group(r.acct)] || 0) + r.v });
+  const k = Object.keys(t).sort((a, b) => t[b] - t[a])[0];
+  return k ? `${k} · ${fmt(t[k])}` : "—";
+}
+function renderChart() {
+  const by = {};
+  spendRows.forEach(r => { if (!acctOK(D.txns[r.i])) return; const s = series(group(r.acct)); (by[s] ||= {})[r.m] = (by[s][r.m] || 0) + r.v });
+  const present = SERIES.filter(s => by[s]);
+  $("legend").innerHTML = present.map(s => `<button class="chip" aria-pressed="${!S.hidden.has(s)}" data-s="${esc(s)}"><i style="background:${s === "Other" ? css("--other") : colorOf(s)}"></i>${esc(s)}</button>`).join("");
+  $("legend").querySelectorAll(".chip").forEach(c => c.onclick = () => { const s = c.dataset.s; S.hidden.has(s) ? S.hidden.delete(s) : S.hidden.add(s); renderChart() });
+  const ds = present.map(s => ({
+    label: s, data: MONTHS.map(m => Math.max(0, (by[s] || {})[m] || 0)), hidden: S.hidden.has(s),
+    backgroundColor: s === "Other" ? css("--other") : colorOf(s), borderColor: css("--panel"),
+    borderWidth: { top: 2, bottom: 0, left: 0, right: 0 }, borderRadius: 2, borderSkipped: "bottom", maxBarThickness: 64,
+  }));
+  if (chart) chart.destroy();
+  const opts = baseOpts(c => ` ${c.dataset.label}: ${fmt(c.raw)}`, true);
+  opts.plugins.tooltip.itemSort = (a, b) => b.raw - a.raw;
+  opts.plugins.tooltip.filter = i => i.raw > 0;
+  opts.plugins.tooltip.callbacks.title = it => mlabel(MONTHS[it[0].dataIndex]) + (partial(MONTHS[it[0].dataIndex]) ? " (partial)" : "");
+  opts.plugins.tooltip.callbacks.footer = it => "Total: " + fmt(it.reduce((s, i) => s + i.raw, 0));
+  opts.onClick = (e, els) => { if (els.length) { S.period = MONTHS[els[0].index]; S.grp = S.cat = null; renderAll() } };
+  chart = new Chart($("chart"), { type: "bar", data: { labels: MONTHS.map(m => mshort(m) + (partial(m) ? "*" : "")), datasets: ds }, options: opts });
+}
+function barRow(name, v, max, color, key, pressed) {
+  return `<button class="bar" data-k="${esc(key)}" aria-pressed="${!!pressed}"><span class="nm"><i style="background:${color}"></i>${esc(name)}</span>
+    <span class="track"><span class="fill" style="width:${Math.max(0, v / max * 100)}%;background:${color}"></span></span><span class="amt">${fmt(v)}</span></button>`;
+}
+function renderBars() {
+  $("cat-title").textContent = "Where it went · " + periodName();
+  const rows = {};
+  spendRows.forEach(r => {
+    if (!inPeriod(D.txns[r.i].d) || !acctOK(D.txns[r.i])) return;
+    const g = group(r.acct);
+    if (S.grp && g !== S.grp) return;
+    const k = S.grp ? r.acct : g;
+    rows[k] = (rows[k] || 0) + r.v;
+  });
+  const list = Object.entries(rows).filter(([, v]) => Math.abs(v) >= 0.5).sort((a, b) => b[1] - a[1]);
+  const max = Math.max(1, ...list.map(([, v]) => v));
+  $("crumb").innerHTML = S.grp ? `<button id="up">All categories</button><span class="sub">›</span><span>${esc(S.grp)}</span>` : `<span class="sub">All categories · click one to break it down</span>`;
+  if (S.grp) $("up").onclick = () => { S.grp = S.cat = null; renderBars(); renderTxns() };
+  $("bars").innerHTML = list.length ? list.map(([k, v]) => {
+    const g = S.grp || k, color = colorOf(series(g) === "Other" ? "Other" : g);
+    return barRow(S.grp ? sub(k) : k, v, max, series(g) === "Other" ? css("--other") : color, k, S.grp && S.cat === k);
+  }).join("") : `<p class="sub">No personal spending in this period.</p>`;
+  $("bars").querySelectorAll(".bar").forEach(b => b.onclick = () => {
+    if (!S.grp) { S.grp = b.dataset.k; S.cat = null } else { S.cat = S.cat === b.dataset.k ? null : b.dataset.k }
+    S.showAll = false; renderBars(); renderTxns();
+  });
+}
+function renderPayees() {
+  $("payee-title").textContent = "Top payees · " + periodName();
+  const t = {};
+  D.txns.forEach(x => { if (inPeriod(x.d) && acctOK(x)) x.post.forEach(([a, v]) => { if (isSpend(a)) t[x.p || x.n] = (t[x.p || x.n] || 0) + v }) });
+  const list = Object.entries(t).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  const max = Math.max(1, ...list.map(([, v]) => v));
+  $("payees").innerHTML = list.map(([k, v]) => barRow(k, v, max, css("--accent"), k, S.q === k)).join("");
+  $("payees").querySelectorAll(".bar").forEach(b => b.onclick = () => { S.q = S.q === b.dataset.k ? "" : b.dataset.k; $("search").value = S.q; renderPayees(); renderTxns() });
+}
+function renderTxns() {
+  const q = S.q.toLowerCase();
+  let list = D.txns.filter(t => inPeriod(t.d) && acctOK(t));
+  let label = "";
+  if (S.cat === "!") { list = list.filter(t => t.f === "!"); label = "To review" }
+  else if (S.cat) { list = list.filter(t => t.post.some(([a]) => a === S.cat)); label = sub(S.cat) }
+  else if (S.grp) { list = list.filter(t => t.post.some(([a]) => isSpend(a) && group(a) === S.grp)); label = S.grp }
+  if (q) list = list.filter(t => (t.p + " " + t.n + " " + t.c + " " + t.b + " " + (t.m || "") + " " + (t.note || "")).toLowerCase().includes(q));
+  list = list.slice().reverse();
+  $("txn-title").textContent = `Transactions · ${periodName()} · ${list.length}`;
+  $("txn-filter").innerHTML = label ? `<button class="clear" id="clr">${esc(label)} ✕</button>` : "";
+  if (label) $("clr").onclick = () => { S.grp = S.cat = null; renderBars(); renderTxns() };
+  const shown = S.showAll ? list : list.slice(0, 150);
+  $("txns").innerHTML = `<thead><tr><th>Date</th><th>Payee</th><th>Category</th><th>Account</th><th class="r">Amount</th></tr></thead><tbody>` +
+    shown.map(t => `<tr><td class="num" style="white-space:nowrap">${dshort(t.d)}</td><td>${esc(t.p)}${t.f === "!" ? ` <span class="badge flag">⚑ review</span>` : ""}${txnNote(t)}</td>
+      <td class="cat">${esc(t.c ? (t.c === "Expenses:Uncategorized" ? "Not yet sorted" : pretty(t.c)) : "")}</td><td class="cat">${esc(acctName(t.b))}</td>
+      <td class="r ${t.a > 0 ? "pos" : ""}">${fmt(t.a, 2)}</td></tr>`).join("") + `</tbody>`;
+  $("more").hidden = S.showAll || list.length <= 150;
+  $("more").textContent = `Show all ${list.length}`;
+}
+$("more").onclick = () => { S.showAll = true; renderTxns() };
+$("search").oninput = e => { S.q = e.target.value; renderPayees(); renderTxns() };
+
+// ---------------------------------------------------------------- BILLS & INCOME
+// Card/loan bills from Mail Desk statements (src "stmt:<last4>:<date>"): say so, how the amount was picked, and any flag.
+const srcNote = r => r.src && r.src !== "feed" ? ` <span class="badge ${r.kind === "manual" ? "bad" : "ok"}">${r.kind === "manual" ? "pay by hand" : "statement"}</span><div class="cat">${STMT} ${esc(r.src.split(":")[2] || "")} · ${esc(r.basis || "")}${r.flag ? " · " + esc(r.flag) : ""}</div>` : "";
+
+function forecastDetail(o) {
+  const rows = o.rows.map(r => `<tr class="${r.after < 0 ? "neg-row" : ""}"><td class="num">${dshort(r.d)}</td><td>${esc(r.p)}${r.d < today ? ` <span class="badge warn">not posted yet</span>` : ""}${srcNote(r)}${r.cat ? `<div class="cat">${esc(pretty(r.cat))}</div>` : ""}</td>
+    <td class="r ${r.a > 0 ? "pos" : ""}">${fmt(r.a, 2)}</td><td class="r ${r.after < 0 ? "neg" : ""}">${fmt(r.after, 2)}</td></tr>`).join("");
+  $("fc-detail").innerHTML = `<div class="panel-h"><h2>${esc(o.name)} · next 35 days</h2><span class="sub">${esc(o.owner)}</span></div>
+    <div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:10px">
+      <div class="tile"><span class="label">Today</span><span class="v num">${fmt(o.now)}</span><span class="d">as of ${o.asOf ? dshort(o.asOf) : "latest pull"}</span></div>
+      <div class="tile ${o.low < 0 ? "warn" : ""}"><span class="label">Lowest</span><span class="v num">${fmt(o.low)}</span><span class="d">${o.lowItem ? dshort(o.lowDate) : "stays at today's level"}</span></div>
+      <div class="tile"><span class="label">In 35 days</span><span class="v num">${fmt(o.end)}</span><span class="d">after the items below</span></div>
+    </div>` + (rows ? `<div class="tbl-wrap"><table><thead><tr><th>Date</th><th>What</th><th class="r">Amount</th><th class="r">Balance after</th></tr></thead><tbody>${rows}</tbody></table></div>`
+                    : `<p class="sub">No repeating payments found for this account yet.</p>`) +
+    (o.rent ? `<p class="sub" style="margin:8px 0 4px">Rent repeats last month's receipts on the same days. Left out because they don't follow a schedule (3-month averages): repairs and other Zelle/Venmo payments <b>${fmt(o.avgOther)}/mo</b>, transfers to you <b>${fmt(o.avgDraws)}/mo</b>. Rent averages ${fmt(o.avgRent)}/mo.</p>` : "");
+}
+
+function flowList(id, rows, label) {
+  const total = rows.reduce((s, r) => s + r.a, 0);
+  $(id).innerHTML = `<thead><tr><th>Date</th><th>${label}</th><th>Account</th><th>Repeats</th><th class="r">Amount</th></tr></thead><tbody>` +
+    (rows.length ? rows.map(r => `<tr><td class="num">${dshort(r.d)}</td><td>${esc(r.p)}${r.d < today ? ` <span class="badge warn">not posted yet</span>` : ""}${srcNote(r)}${r.cat ? `<div class="cat">${esc(pretty(r.cat))}</div>` : ""}</td>
+      <td class="cat nw">${esc(r.acctName)}</td><td class="cat">${esc(r.every)}</td><td class="r">${fmt(Math.abs(r.a), 2)}</td></tr>`).join("") +
+      `<tr class="total"><td>Total</td><td></td><td></td><td></td><td class="r">${fmt(Math.abs(total), 2)}</td></tr>`
+      : `<tr><td colspan="5" class="sub">Nothing predicted.</td></tr>`) + `</tbody>`;
+}
+
+function renderBills() {
+  const VIEWS = [["forecast", "Forecast"], ["bills", "Bills"], ["income", "Income"]];
+  $("bill-views").innerHTML = VIEWS.map(([k, l]) => `<button aria-pressed="${S.billView === k}" data-k="${k}">${l}</button>`).join("");
+  $("bill-views").querySelectorAll("button").forEach(b => b.onclick = () => { S.billView = b.dataset.k; renderBills() });
+  VIEWS.forEach(([k]) => $("bv-" + k).hidden = S.billView !== k);
+
+  // Forecast: every account, click one for its detail
+  const p = projection(35);
+  const order = SET.watched_owners;
+  const list = Object.values(p).filter(o => !filtered() || o.acct === S.acct || !p[S.acct])
+    .sort((a, b) => ((order.indexOf(a.owner) + 1 || 9) - (order.indexOf(b.owner) + 1 || 9)) || a.low - b.low);
+  if (p[S.acct]) S.fc = S.acct;
+  if (!S.fc || !p[S.fc]) S.fc = (list.filter(watched).sort((a, b) => a.low - b.low)[0] || list[0] || {}).acct;
+  $("bill-accts").innerHTML = `<thead><tr><th>Account</th><th>For</th><th class="r">Today</th><th class="r">Lowest</th><th>When</th><th class="r">Move in by then</th></tr></thead><tbody>` +
+    list.map(o => `<tr class="pickable ${o.acct === S.fc ? "selected" : ""}" data-a="${esc(o.acct)}"><td>${esc(o.name)}</td><td class="cat">${esc(o.owner)}</td><td class="r">${fmt(o.now, 2)}</td>
+      <td class="r ${o.low < 0 ? "neg" : ""}">${fmt(o.low, 2)}</td><td class="num">${o.lowItem ? dshort(o.lowDate) : "—"}</td><td class="r">${o.low < 0 ? fmt(-o.low) : "—"}</td></tr>`).join("") + `</tbody>`;
+  $("bill-accts").querySelectorAll("tr.pickable").forEach(r => r.onclick = () => { S.fc = r.dataset.a; renderBills() });
+  if (S.fc) forecastDetail(p[S.fc]);
+
+  // Bills and Income: predicted lines, without transfers between accounts
+  const flows = D.forecast.filter(f => filtered() && p[S.acct] ? f.acct === S.acct : watched(f))
+    .flatMap(f => f.items.map(r => ({ ...r, acctName: f.name })))
+    .concat((D.unplaced || []).map(r => ({ ...r, acctName: r.payer ? `account ${r.payer} (no forecast)` : "paying account unknown" })))
+    .filter(r => !(r.cat || "").startsWith("Assets:Bank")).sort((a, b) => a.d.localeCompare(b.d));
+  flowList("bills-list", flows.filter(r => r.a < 0), "Bill");
+  flowList("income-list", flows.filter(r => r.a > 0), "Income");
+  const src = [...new Set(D.txns.flatMap(t => t.post.map(([a]) => a)).filter(a => a.startsWith("Income:")))].sort();
+  const cell = (a, m) => { const v = -sumWhere(x => x === a, d => month(d) === m); return `<td class="r">${Math.abs(v) < 1 ? "—" : fmt(v)}</td>` };
+  $("income-months").innerHTML = `<thead><tr><th>Source</th>${MONTHS.map(m => `<th class="r">${mshort(m)}${partial(m) ? "*" : ""}</th>`).join("")}</tr></thead><tbody>` +
+    src.map(a => `<tr><td>${esc(pretty(a))}</td>${MONTHS.map(m => cell(a, m)).join("")}</tr>`).join("") +
+    `<tr class="total"><td>Total</td>${MONTHS.map(m => `<td class="r">${fmt(-sumWhere(x => x.startsWith("Income:"), d => month(d) === m))}</td>`).join("")}</tr></tbody>`;
+
+  // Mail Desk to-dos (todo.csv), with a "likely paid" flag when the feed shows the payment
+  const T = D.todo || [];
+  $("todo").innerHTML = `<thead><tr><th>Due</th><th>Action</th><th>Item</th><th>For</th><th class="r">Amount</th><th>In the feed</th></tr></thead><tbody>` +
+    (T.length ? T.map(t => `<tr class="${!t.paid && t.due && t.due < today ? "neg-row" : ""}"><td class="num">${t.due ? dshort(t.due) : "—"}</td><td class="cat">${esc(t.action)}</td>
+      <td>${esc(t.title)}${t.notes ? `<div class="cat">${esc(t.notes)}</div>` : ""}</td><td class="cat">${esc(t.owner)}</td>
+      <td class="r">${t.amount ? fmt(t.amount, 2) : ""}</td>
+      <td>${t.paid ? `<span class="badge ok">likely paid ${dshort(t.paid.d)} from ${esc(t.paid.from)}: confirm on Mail Desk</span>` : (t.due && t.due < today ? `<span class="badge bad">past due</span>` : "")}</td></tr>`).join("")
+             : `<tr><td colspan="6" class="sub">No open Mail Desk items.</td></tr>`) + `</tbody>`;
+
+  // Mail Desk: is each bill seen in the feed, and from which account?
+  const M = D.mailDesk;
+  $("mail-src").textContent = M.file ? `From ${M.file} (Autopay sheet), checked against the feed` : "No Mail Desk log found";
+  const household = e => (SET.household_match ? new RegExp(SET.household_match, "i") : /^$/).test(e) || String(e).startsWith(SET.household);
+  $("mail").innerHTML = `<thead><tr><th>Due</th><th>Bill</th><th class="r">Amount</th><th>Log says from</th><th>In the feed</th></tr></thead><tbody>` +
+    (M.rows || []).map(r => {
+      const amts = [r.min, r.max].filter(x => typeof x === "number" && x > 0);
+      const amt = amts.length ? Math.max(...amts) : 0;
+      const near = (d, days) => Math.abs((new Date(d) - new Date(r.d)) / 864e5) <= days;
+      // A feed line is this bill only if it names it: the last 4 digits or a distinctive word from the bill.
+      const STOP = new Set(["mortgage", "card", "business", "signify", "credit", "checking", "home", "street", "bank", "visa", "fargo", "wells"]);
+      const words = String(r.acct).toLowerCase().match(/[a-z]{4,}/g)?.filter(w => !STOP.has(w)) || [];
+      const text = x => (x.p + " " + (x.n || "") + " " + (x.c || "") + " " + (x.cat || "")).toLowerCase();
+      const byLast4 = x => /^\d{4}$/.test(r.last4) && text(x).includes(r.last4);
+      const byWord = x => words.some(w => new RegExp("\\b" + w + "\\b").test(text(x)));
+      const pick = (list, test) => list.filter(x => x.a < 0 && near(x.d, 8) && test(x)).sort((a, b) => Math.abs(Math.abs(a.a) - amt) - Math.abs(Math.abs(b.a) - amt))[0];
+      const best = list => pick(list, byLast4) || pick(list, byWord);
+      let status = "", src = null;
+      if (!household(r.entity)) status = `<span class="badge off">${esc(r.entity)}: not tracked here</span>`;
+      else {
+        const paid = best(D.txns.filter(t => t.b.startsWith("Assets:Bank")));
+        const exp = paid ? null : best(D.recurring);
+        src = paid || exp;
+        if (paid) status = `<span class="badge ok">paid ${dshort(paid.d)} from ${esc(acctName(paid.b))}</span>`;
+        else if (exp) status = `<span class="badge">expected ${dshort(exp.d)} from ${esc(acctName(exp.b))}</span>`;
+        else status = `<span class="badge warn">not seen yet</span>`;
+        if (src && amt && Math.abs(Math.abs(src.a) - amt) > Math.max(1, amt * 0.02)) status += ` <span class="badge warn">feed amount ${fmt(-src.a, 2)}</span>`;
+      }
+      const mismatch = src && r.from !== "?" && !String(r.from).includes(src.b.split("-").pop());
+      return `<tr><td class="num">${dshort(r.d)}</td><td>${esc(r.acct)}${r.last4 ? ` <span class="cat">…${esc(r.last4)}</span>` : ""}</td>
+        <td class="r">${amt ? fmt(amt, 2) : ""}</td><td class="cat">${esc(r.from)}${mismatch ? ` <span class="badge warn">feed says ${esc(acctName(src.b))}</span>` : ""}</td><td>${status}</td></tr>`;
+    }).join("") + `</tbody>`;
+}
+
+// ---------------------------------------------------------------- INVESTING
+function renderInvesting() {
+  const key = S.acct.startsWith("inv:") ? S.acct.slice(4) : "";
+  const A = D.invest.accounts.filter(a => !key || a.name === key || a.name.includes(key));
+  const by = k => A.filter(a => a.kind === k).reduce((s, a) => s + a.bal, 0);
+  $("inv-tiles").innerHTML = `
+    <div class="tile hero"><span class="label">Invested · tracked</span><span class="v num" title="${fmt(invTotal)}">${big(invTotal)}</span><span class="d">${A.length} accounts</span></div>
+    <div class="tile"><span class="label">Taxable</span><span class="v num">${fmt(by("Taxable"))}</span><span class="d">joint & family fund</span></div>
+    <div class="tile"><span class="label">Retirement</span><span class="v num">${fmt(by("Retirement"))}</span><span class="d">IRAs (pre-tax)</span></div>
+    <div class="tile"><span class="label">Roth</span><span class="v num">${fmt(by("Roth"))}</span><span class="d">tax-free</span></div>
+    <div class="tile"><span class="label">College</span><span class="v num">${fmt(by("College"))}</span><span class="d">UTMAs & 529s</span></div>`;
+  $("inv-src").textContent = SET.mailDesk ? "SimpleFIN, Mail Desk statements, entered by hand" : "SimpleFIN and entered by hand";
+  const kinds = ["Taxable", "Retirement", "Roth", "College"];
+  $("inv-accts").innerHTML = `<thead><tr><th>Account</th><th>Where</th><th class="r">Positions</th><th class="r">Value</th></tr></thead><tbody>` +
+    kinds.map(k => {
+      const rows = A.filter(a => a.kind === k).sort((a, b) => b.bal - a.bal);
+      return rows.length ? `<tr class="grp"><td colspan="4">${k}</td></tr>` + rows.map(a => `<tr><td>${esc(a.name)}${a.manual ? ` <span class="badge" title="${esc(a.source)}">entered · ${dshort(a.asOf)}</span>` : ""}${a.statement ? ` <span class="badge" title="${esc(a.source)}">Mail Desk statement · ${dshort(a.asOf)}</span>` : ""}</td><td class="cat">${esc(a.inst)}</td><td class="r">${a.pos.length}</td><td class="r">${fmt(a.bal)}</td></tr>`).join("") : "";
+    }).join("") + `</tbody>`;
+  const h = {};
+  A.forEach(a => a.pos.forEach(p => { const k = p.sym || p.desc; h[k] = h[k] || { v: 0, d: p.desc }; h[k].v += p.mv }));
+  const list = Object.entries(h).sort((a, b) => b[1].v - a[1].v);
+  const top = list.slice(0, 15), rest = list.slice(15).reduce((s, [, x]) => s + x.v, 0);
+  const max = Math.max(1, ...top.map(([, x]) => x.v));
+  $("holdings").innerHTML = top.map(([k, x]) => `<div class="bar" title="${esc(x.d)}"><span class="nm"><i style="background:${css("--s1")}"></i>${esc(k)} <span class="cat">${esc(x.d.slice(0, 22))}</span></span>
+      <span class="track"><span class="fill" style="width:${x.v / max * 100}%;background:${css("--s1")}"></span></span><span class="amt">${fmt(x.v)}</span></div>`).join("") +
+    (rest ? `<div class="bar"><span class="nm"><i style="background:${css("--other")}"></i>${list.length - 15} others</span><span></span><span class="amt">${fmt(rest)}</span></div>` : "");
+  const F = D.invest.fees || [];
+  const feeTot = F.reduce((s, f) => s + f.annual, 0), valTot = F.reduce((s, f) => s + f.value, 0);
+  $("fees").innerHTML = `<thead><tr><th>Account</th><th>Billed</th><th class="r">Last fee</th><th class="r">Taken so far</th><th class="r">Per year (est.)</th><th class="r">Rate</th><th class="r">Value</th></tr></thead><tbody>` +
+    F.sort((a, b) => b.annual - a.annual).map(f => `<tr><td>${esc(f.account)}<div class="cat">${esc(f.inst)} · ${esc(f.source)}</div></td><td class="cat">${esc(f.billed)}</td>
+      <td class="r">${fmt(f.last, 2)}<div class="cat">${dshort(f.lastDate)}</div></td>
+      <td class="r">${f.ytd != null ? fmt(f.ytd, 2) + `<div class="cat">2026 to ${dshort(f.ytdThrough)}</div>` : fmt(f.seen, 2) + `<div class="cat">since ${dshort(f.seenFrom)}</div>`}</td>
+      <td class="r">${fmt(f.annual)}</td><td class="r ${f.rate >= 1.5 ? "neg" : ""}">${f.rate.toFixed(2)}%</td><td class="r">${fmt(f.value)}</td></tr>`).join("") +
+    (F.length ? `<tr class="total"><td>Total</td><td></td><td></td><td></td><td class="r">${fmt(feeTot)}</td><td class="r">${valTot ? (feeTot / valTot * 100).toFixed(2) + "%" : ""}</td><td class="r">${fmt(valTot)}</td></tr>` : `<tr><td colspan="7" class="sub">No advisory fees found.</td></tr>`) + `</tbody>`;
+
+  const SK = D.invest.skipped || [];
+  $("inv-notes").innerHTML = `<h2>Still to connect or match</h2>
+    ${SK.length ? `<div><b>Left out to avoid double counting:</b> ${SK.map(x => esc(x.account) + " (" + esc(x.why) + ")").join("; ")}. ${TXT.overrides_hint || "Edit config/investment-overrides.csv to change this."}</div>` : ""}
+    ${(TXT.investing.length ? TXT.investing : ["<b>Fees:</b> per-year figures for feed accounts annualize the last 90 days; statement accounts use their stated rate. Fund expense ratios (inside each fund's price) come on top."]).map(t => `<div>${t}</div>`).join("")}
+    <div><b>Values are market value</b> as SimpleFIN reports them; cost basis isn't supplied, so gains and taxes come from statements later.</div>`;
+}
+
+// ---------------------------------------------------------------- PROPERTY & DEBT
+function paidLastMonth(acct) {
+  const full = MONTHS.filter(m => !partial(m)).slice(-1)[0];
+  const p = D.properties.find(x => x.llc && x.mortgage === acct);
+  if (p) return llcSum(p.key, l => l === "Mortgage", d => month(d) === full);
+  return sumWhere((a, v) => a === acct && v > 0, d => month(d) === full);
+}
+function llcSum(key, test, when = inPeriod) {
+  return filtered() ? 0 : D.llc.filter(x => x.prop === key && test(x.line) && when(x.d)).reduce((s, x) => s + x.a, 0);
+}
+function renderProperty() {
+  const props = PD.filter(r => r.kind === "property");
+  const debtsFor = k => PD.filter(r => r.kind !== "property" && r.property === k);
+  $("pd-tiles").innerHTML = `
+    <div class="tile hero"><span class="label">Real estate · household share</span><span class="v num" title="${fmt(propValue)}">${big(propValue)}</span><span class="d">${props.length} properties</span></div>
+    <div class="tile"><span class="label">Owed on property</span><span class="v num">${fmt(PD.filter(r => r.kind === "mortgage" || r.kind === "heloc").reduce((s, r) => s + r.value * r.share, 0))}</span><span class="d">mortgages + HELOC</span></div>
+    <div class="tile"><span class="label">Lines of credit</span><span class="v num">${fmt(PD.filter(r => r.kind === "line").reduce((s, r) => s + r.value, 0))}</span><span class="d">${esc(TXT.lines_hint)}</span></div>
+    <div class="tile"><span class="label">Auto loan</span><span class="v num">${fmt(-connLoans.reduce((s, a) => s + a.bal, 0))}</span><span class="d">${esc(TXT.auto_hint || "connected")}</span></div>
+    <div class="tile"><span class="label">Paid on debt · last month</span><span class="v num">${fmt([...PD.filter(r => r.kind !== "property").map(r => r["ledger account"]), ...connLoans.map(a => a.acct)].reduce((s, a) => s + paidLastMonth(a), 0) + PD.filter(r => r["paid via"]).reduce((s, r) => s + paidLastMonth(r["paid via"]), 0))}</span><span class="d">payments and interest, from the feed</span></div>`;
+  $("props").innerHTML = `<thead><tr><th>Property</th><th class="r">Value</th><th class="r">Owed</th><th class="r">Equity</th><th class="r">Loan / value</th><th>Value as of</th></tr></thead><tbody>` +
+    props.map(r => {
+      const v = r.value * r.share, owed = debtsFor(r.key).reduce((s, d) => s + d.value * d.share, 0);
+      return `<tr><td>${esc(r.name)}${r.share < 1 ? ` <span class="badge">${r.share * 100}% share</span>` : ""}</td><td class="r">${fmt(v)}</td><td class="r">${fmt(owed)}</td><td class="r">${fmt(v - owed)}</td>
+        <td class="r">${v ? Math.round(owed / v * 100) + "%" : ""}</td><td class="cat nw">${esc(r["as of"])}</td></tr>`;
+    }).join("") + (PD_LLC.length ? `<tr class="grp"><td colspan="6">Owned by ${esc(SET.llc_name)} · not in household net worth</td></tr>` +
+      PD_LLC.filter(r => r.kind === "property").map(r => {
+        const owed = PD_LLC.filter(d => d.kind !== "property" && d.property === r.key).reduce((s, d) => s + d.value, 0);
+        return `<tr><td>${esc(r.name)}</td><td class="r">${fmt(r.value)}</td><td class="r">${fmt(owed)}</td><td class="r">${fmt(r.value - owed)}</td>
+          <td class="r">${r.value ? Math.round(owed / r.value * 100) + "%" : ""}</td><td class="cat nw">${esc(r["as of"])}</td></tr>`;
+      }).join("") : "") + `</tbody>`;
+  const rows = PD.filter(r => r.kind !== "property").map(r => ({ name: r.name, owed: r.value * r.share, rate: r.rate, asOf: r["as of"], src: r.source, file: r.file, ledger: r["ledger account"], acct: r["paid via"] || r["ledger account"] }))
+    .concat(connLoans.map(a => ({ name: a.name + " (connected)", owed: -a.bal, rate: "", asOf: a.asOf, src: "SimpleFIN", ledger: a.acct, acct: a.acct })));
+  $("debts").innerHTML = `<thead><tr><th>Debt</th><th class="r">Owed</th><th class="r">Rate</th><th class="r">Paid last month</th><th>As of</th><th>Source</th></tr></thead><tbody>` +
+    rows.filter(r => !S.acct.startsWith("Liabilities:") || !rows.some(x => x.ledger === S.acct) || r.ledger === S.acct).sort((a, b) => b.owed - a.owed).map(r => `<tr><td>${esc(r.name)}</td><td class="r">${fmt(r.owed)}</td><td class="r">${esc(r.rate)}</td><td class="r">${fmt(paidLastMonth(r.acct))}</td>
+      <td class="cat nw">${esc(r.asOf)}</td><td class="cat" title="${esc(r.file || "")}">${esc(r.src)}</td></tr>`).join("") +
+    `<tr class="total"><td>Total</td><td class="r">${fmt(rows.reduce((s, r) => s + r.owed, 0))}</td><td></td><td></td><td></td><td></td></tr>` +
+    (PD_LLC.some(r => r.kind !== "property") ? `<tr class="grp"><td colspan="6">${esc(SET.llc_name)} mortgages · not in household net worth</td></tr>` +
+      PD_LLC.filter(r => r.kind !== "property").map(r => `<tr><td>${esc(r.name)}</td><td class="r">${fmt(r.value)}</td><td class="r">${esc(r.rate)}</td><td class="r">${fmt(paidLastMonth(r["ledger account"]))}</td>
+        <td class="cat nw">${esc(r["as of"])}</td><td class="cat">${esc(r.source)}</td></tr>`).join("") : "") + `</tbody>`;
+}
+
+// ---------------------------------------------------------------- RENTAL PROPERTY
+// Rent received on the 26th or later is next month's rent paid early: it counts toward that month.
+const rentDay = d => { if (+d.slice(8) < 26) return d; const y = +d.slice(0, 4), m = +d.slice(5, 7); return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, "0")}-01` };
+function rental(p, when = inPeriod) {
+  const rentWhen = d => when(rentDay(d));
+  let rent = -sumWhere(a => a === "Income:Rental:" + p.key + ":Rent", rentWhen);
+  let cost = sumWhere(a => a.startsWith("Expenses:Rental:" + p.key + ":"), when);
+  let mort = sumWhere((a, v) => a === p.mortgage && v > 0, when);
+  if (p.llc) {
+    rent += llcSum(p.key, l => l === "Rent", rentWhen);
+    cost += llcSum(p.key, l => l !== "Rent" && l !== "Mortgage", when);
+    mort += llcSum(p.key, l => l === "Mortgage", when);
+  }
+  return { rent, cost, mort, net: rent - cost - mort };
+}
+const RENT_LINES = [["Mortgage-Interest", "Mortgage interest"], ["Taxes", "Taxes"], ["Insurance", "Insurance"], ["HOA", "HOA / condo fees"],
+  ["Management", "Management"], ["Repairs", "Repairs"], ["Cleaning-Maintenance", "Cleaning & maintenance"], ["Utilities", "Utilities"],
+  ["Legal-Professional", "Legal & professional"], ["Advertising", "Advertising"], ["Supplies", "Supplies"], ["Card-Payments", "Business card payments"],
+  ["Deposit-Refunds", "Security deposits returned"], ["Other", "Other"]];
+function rentalCost(p, line, when = inPeriod) {
+  const known = RENT_LINES.map(x => x[0]);
+  const v = sumWhere(a => a.startsWith("Expenses:Rental:" + p.key + ":") && (line === "Other" ? !known.slice(0, -1).includes(a.split(":")[3]) : a.split(":")[3] === line), when);
+  return v + (p.llc ? llcSum(p.key, l => l === line, when) : 0);
+}
+// Mortgage split: the loan's scheduled principal + interest ("monthly p&i" in config/property-debt.csv) and its rate give
+// interest (balance × rate / 12, the balance stepped from the dated statement) and principal; the rest of a payment is escrow.
+const loanOf = p => PD_ALL.find(r => r["ledger account"] === p.mortgage);
+function mortPays(p, when) {
+  const out = [];
+  D.txns.forEach(t => { if (when(t.d) && acctOK(t)) t.post.forEach(([a, v]) => { if (a === p.mortgage && v > 0) out.push({ d: t.d, a: v }) }) });
+  if (p.llc && !filtered()) D.llc.forEach(x => { if (x.prop === p.key && x.line === "Mortgage" && when(x.d)) out.push({ d: x.d, a: x.a }) });
+  return out;
+}
+function loanBal(L, d) {
+  const r = parseFloat(L.rate) / 1200, pi = +L["monthly p&i"], m0 = L["as of"].slice(0, 7);
+  let b = +L.value, k = (+d.slice(0, 4) - +m0.slice(0, 4)) * 12 + (+d.slice(5, 7) - +m0.slice(5, 7));
+  for (; k > 0; k--) b -= pi - b * r;
+  for (; k < 0; k++) b = (b + pi) / (1 + r);
+  return b;
+}
+function rentalFull(p, when = inPeriod) {
+  const base = rental(p, when), L = loanOf(p), pi = L ? +L["monthly p&i"] : 0, rate = L ? parseFloat(L.rate) : NaN;
+  const out = { ...base, prin: null, int: null, esc: null, gain: null };
+  if (!pi || !rate) return out;
+  out.prin = out.int = out.esc = 0;
+  mortPays(p, when).forEach(x => {
+    const sched = Math.min(x.a, pi), int = Math.min(sched, loanBal(L, x.d) * rate / 1200);
+    out.int += int; out.prin += sched - int; out.esc += Math.max(0, x.a - pi);
+  });
+  out.gain = out.net + out.prin;
+  return out;
+}
+const prevMonth = m => { const y = +m.slice(0, 4), mo = +m.slice(5, 7); return mo === 1 ? `${y - 1}-12` : `${y}-${String(mo - 1).padStart(2, "0")}` };
+function renderRentals() {
+  $("rent-title").textContent = "Rental properties · " + periodName();
+  const COLS = [["rent", "Rent", 1], ["cost", "Costs", -1], ["mort", "Mortgage", -1], ["prin", "Principal", 1], ["int", "Interest", -1], ["esc", "Escrow", -1],
+                ["net", "Net", 1], ["gain", "Net + principal", 1]];
+  const m = S.period !== "all" ? S.period : null;
+  const lm = m && prevMonth(m), past = m ? MONTHS.filter(x => x < m && !partial(x)).slice(-12) : [];
+  const vals = (p, when) => p ? rentalFull(p, when) : D.properties.map(q => rentalFull(q, when)).reduce((s, r) => {
+    COLS.forEach(([k]) => { s[k] = r[k] == null ? s[k] : (s[k] || 0) + r[k] }); return s }, {});
+  const cell = v => `<td class="r ${v < 0 ? "neg" : ""}">${fmt(v)}</td>`;
+  const tcell = (k, good, cur, prev, avg) => {
+    const v = cur[k];
+    if (v == null) return `<td class="r sub">—</td>`;
+    const sub = ["prin", "int", "esc"].includes(k) ? " split" : "";
+    if (!m) return `<td class="r${sub} ${v < 0 ? "neg" : ""}">${fmt(v)}</td>`;
+    const p = prev[k] ?? 0, d = v - p, up = d > 0;
+    const arrow = Math.abs(d) < 1 ? `<span class="trend">·</span>` : `<span class="trend ${(up ? good : -good) > 0 ? "pos" : "neg"}">${up ? "▲" : "▼"}</span>`;
+    const tip = `Last month (${mlabel(lm)}): ${fmt(p)}\n${past.length}-month average: ${avg == null ? "—" : fmt(avg)}${Math.abs(d) >= 1 ? `\nChange: ${d > 0 ? "+" : "−"}${fmt(Math.abs(d))}` : ""}`;
+    return `<td class="r${sub} ${v < 0 ? "neg" : ""}">${fmt(v)} ${arrow}<span class="info" tabindex="0" title="${esc(tip)}" aria-label="${esc(tip)}">ⓘ</span></td>`;
+  };
+  const row = (label, p, cls = "") => {
+    const cur = vals(p, inPeriod), prev = m ? vals(p, d => month(d) === lm) : {};
+    const hist = past.map(x => vals(p, d => month(d) === x));
+    return `<tr class="${cls}"><td>${label}</td>${COLS.map(([k, , good]) => {
+      const xs = hist.map(h => h[k]).filter(x => x != null);
+      return tcell(k, good, cur, prev, xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null) }).join("")}</tr>`;
+  };
+  $("rentals").innerHTML = `<thead><tr><th>Property</th>${COLS.map(([k, l]) => `<th class="r${["prin", "int", "esc"].includes(k) ? " split" : ""}"${k === "gain" ? ` title="Net cash flow plus the principal paid down: what the property added to net worth this period (before any change in its value)"` : ""}>${l}</th>`).join("")}</tr></thead><tbody>` +
+    D.properties.map(p => row(esc(p.name), p)).join("") + row("Total", null, "total") + `</tbody>`;
+  $("rent-split-note").textContent = m ? `▲▼ against ${mlabel(lm)}; ⓘ shows last month and the ${past.length}-month average. ` : "";
+  $("rent-split-note").textContent += "Principal, interest and escrow come from each loan's scheduled payment and rate (config/property-debt.csv); a dash means the loan has no payment or rate on file.";
+  $("rent-months").innerHTML = `<thead><tr><th>Property</th>${MONTHS.map(m => `<th class="r">${mshort(m)}${partial(m) ? "*" : ""}</th>`).join("")}</tr></thead><tbody>` +
+    D.properties.map(p => `<tr><td>${esc(p.name)}</td>${MONTHS.map(m => cell(rental(p, d => month(d) === m).net)).join("")}</tr>`).join("") + `</tbody>`;
+  const TAGS = Object.fromEntries(Object.entries(SET.property_tags).map(([k, v]) => [k, new RegExp(v, "i")]));
+  const FM = MONTHS.filter(m => !partial(m)), ly = m => (+m.slice(0, 4) - 1) + m.slice(4);
+  const r25 = (p, ms) => D.baseline.filter(r => r.g === "-Rent" && TAGS[p.key] && TAGS[p.key].test(r.tag) && (!ms || ms.includes(r.m))).reduce((s, r) => s + r.a, 0);
+  const untagged = D.baseline.filter(r => r.g === "-Rent" && !r.tag).reduce((s, r) => s + r.a, 0);
+  $("rent-cmp-sub").textContent = FM.length ? `2026 ${mshort(FM[0])}–${mshort(FM[FM.length - 1])} against the same months of 2025 (Quicken rent by property tag)` : "";
+  $("rent-cmp").innerHTML = filtered() ? `<tr><td class="sub">Shown for all accounts only.</td></tr>` :
+    `<thead><tr><th>Property</th><th class="r">2025 rent / month</th><th class="r">2025 same months</th><th class="r">2026</th><th class="r">Change</th></tr></thead><tbody>` +
+    D.properties.map(p => { const a = r25(p, FM.map(ly)), b = FM.reduce((s, m) => s + rental(p, d => month(d) === m).rent, 0), d = b - a;
+      return `<tr><td>${esc(p.name)}</td><td class="r">${fmt(r25(p) / 12)}</td><td class="r">${fmt(a)}</td><td class="r">${fmt(b)}</td><td class="r ${d < 0 ? "neg" : d > 0 ? "pos" : ""}">${Math.abs(d) < 1 ? "—" : (d > 0 ? "+" : "−") + fmt(Math.abs(d))}</td></tr>` }).join("") +
+    (untagged ? `<tr><td class="sub" colspan="5">Another ${fmt(untagged)} of 2025 rent had no property tag in Quicken.</td></tr>` : "") + `</tbody>`;
+  const short = n => n.replace(/ \(.*\)/, "").replace(/ Ln.*| St| Rd/, "");
+  const lines = RENT_LINES.filter(([k]) => D.properties.some(p => Math.abs(rentalCost(p, k)) >= 1));
+  $("rent-lines").innerHTML = `<thead><tr><th>Cost</th>${D.properties.map(p => `<th class="r">${esc(short(p.name))}</th>`).join("")}<th class="r">Total</th></tr></thead><tbody>` +
+    (lines.length ? lines.map(([k, l]) => { const v = D.properties.map(p => rentalCost(p, k));
+      return `<tr><td>${esc(l)}</td>${v.map(x => `<td class="r">${Math.abs(x) < 1 ? "—" : fmt(x)}</td>`).join("")}<td class="r">${fmt(v.reduce((a, b) => a + b, 0))}</td></tr>` }).join("")
+      : `<tr><td class="sub">No costs in this period.</td></tr>`) + `</tbody>`;
+}
+
+// ---------------------------------------------------------------- BUSINESS
+function renderBusiness() {
+  $("pass-title").textContent = "Money passing through · " + periodName();
+  const flow = (acct, when) => { let out = 0, inn = 0; D.txns.forEach(t => { if (when(t.d) && acctOK(t)) t.post.forEach(([a, v]) => { if (a === acct) v > 0 ? out += v : inn -= v }) }); return { out, inn } };
+  const pr = D.passThrough.map(x => ({ ...x, ...flow(x.acct, inPeriod) })).filter(x => x.out || x.inn);
+  $("pass").innerHTML = `<thead><tr><th>For</th><th class="r">Paid out</th><th class="r">Came in</th><th class="r">Net out</th></tr></thead><tbody>` +
+    (pr.length ? pr.map(x => `<tr><td>${esc(x.name)}</td><td class="r">${fmt(x.out)}</td><td class="r">${fmt(x.inn)}</td><td class="r">${fmt(x.out - x.inn)}</td></tr>`).join("")
+               : `<tr><td colspan="4" class="sub">Nothing in this period.</td></tr>`) + `</tbody>`;
+  $("pass-months").innerHTML = `<thead><tr><th>For</th>${MONTHS.map(m => `<th class="r">${mshort(m)}${partial(m) ? "*" : ""}</th>`).join("")}</tr></thead><tbody>` +
+    D.passThrough.map(x => {
+      const vals = MONTHS.map(m => { const f = flow(x.acct, d => month(d) === m); return f.out - f.inn });
+      return vals.some(v => Math.abs(v) >= 1) ? `<tr><td>${esc(x.name)}</td>${vals.map(v => `<td class="r">${Math.abs(v) < 1 ? "—" : fmt(v)}</td>`).join("")}</tr>` : "";
+    }).join("") + `</tbody>`;
+}
+
+// ---------------------------------------------------------------- notes, routing
+$("notes").innerHTML = `<h2>About these numbers</h2>
+  <div><b>History starts ${esc(D.start)}</b>. SimpleFIN holds about 90 days; earlier months come from one-time bank downloads, and before that each account's balance is one opening figure.</div>
+  ${(TXT.about || []).map(t => `<div>${t}</div>`).join("")}
+  <div><b>Mortgages and the auto loan</b> count full payments until statements let us split interest, principal and escrow. Loan balances come from the dated statements in config/property-debt.csv.</div>
+  ${D.errors.length ? `<div><b>Ledger warnings:</b> ${D.errors.map(esc).join("; ")}</div>` : ""}`;
+
+// ---------------------------------------------------------------- refresh button (needs tools/serve_dashboard.py)
+(function () {
+  const btn = $("refresh-btn"), st = $("refresh-st");
+  const say = (msg, bad) => { st.textContent = msg; st.className = "st" + (bad ? " bad" : "") };
+  if (SET.demo) { btn.disabled = true; say("Demo: Refresh pulls new bank data in your own copy"); return }
+  if (location.protocol === "file:") { btn.disabled = true; say("Open with Dashboard.bat to use Refresh"); return }
+  async function poll() {
+    const r = await fetch("refresh/status", { cache: "no-store" }).then(x => x.json()).catch(() => null);
+    if (!r) { say("Lost contact with the dashboard server", true); btn.disabled = false; return }
+    if (r.running) { say(r.step + "…"); return setTimeout(poll, 1500) }
+    btn.disabled = false;
+    if (r.ok) { say("Updated. Reloading…"); setTimeout(() => location.reload(), 600) }
+    else { say(r.step || "Refresh failed", true); st.insertAdjacentHTML("beforeend", `<details><summary>Details</summary><pre>${esc((r.log || []).join("\n"))}</pre></details>`) }
+  }
+  btn.onclick = async () => {
+    btn.disabled = true; say("Starting…");
+    const res = await fetch("refresh", { method: "POST" }).catch(() => null);
+    if (!res || res.status === 404 || res.status === 501) { btn.disabled = false; return say("Refresh needs the dashboard server: open it with Dashboard.bat", true) }
+    if (res.status === 409) { say("Already refreshing…"); return poll() }
+    const j = await res.json().catch(() => ({}));
+    if (j.pull === false) say("Last bank pull was a few minutes ago; rebuilding from it…");
+    setTimeout(poll, 800);
+  };
+})();
+
+// ---------------------------------------------------------------- CREDIT CARDS
+function cardRows(list) {
+  const pct = c => c.apr && /\d/.test(c.apr) ? esc(c.apr.slice(0, 16)) : `<span class="sub">${esc((c.apr || "").slice(0, 14)) || "—"}</span>`;
+  const status = c => {
+    if (!c.due) return "";
+    if (c.lastPay && c.stmtDate && c.lastPay > c.stmtDate) return `<span class="badge ok">paid ${dshort(c.lastPay)}</span>`;
+    if (c.due < today) return `<span class="badge warn">statement due date passed</span>`;
+    const days = Math.round((new Date(c.due) - new Date(today)) / 864e5);
+    return `<span class="badge ${days <= 7 ? "warn" : ""}">in ${days} day${days === 1 ? "" : "s"}</span>`;
+  };
+  return `<thead><tr><th>Card</th><th class="r">Balance</th><th class="r">Amount due</th><th>Due</th><th class="r">Rate</th><th class="r">Interest last stmt</th><th class="r">Interest ${today.slice(0, 4)}</th><th>Last payment</th><th>Autopay</th></tr></thead><tbody>` +
+    list.map(c => `<tr><td style="min-width:15rem">${esc(c.name.replace(/WELLS FARGO /, "WF ").replace(/ - .*/, "").slice(0, 38))} <span class="cat">…${esc(c.last4)}</span><div class="cat">${esc(c.owner)} · ${c.source === "SimpleFIN" ? "connected" : "statement " + (c.stmtDate ? dshort(c.stmtDate) : "")}</div></td>
+      <td class="r">${fmt(c.bal || 0, 2)}</td><td class="r">${c.amountDue != null ? fmt(c.amountDue, 2) : "—"}</td>
+      <td class="nw">${c.due ? dshort(c.due) : "—"} ${status(c)}</td><td class="r">${pct(c)}</td>
+      <td class="r">${c.lastInterest != null ? fmt(c.lastInterest, 2) : "—"}</td><td class="r">${c.interestYtd != null ? fmt(c.interestYtd, 2) : "—"}</td>
+      <td class="cat nw">${c.lastPay ? dshort(c.lastPay) + " · " + fmt(c.lastPayAmt, 2) : "—"}</td>
+      <td class="cat">${esc(c.autopay || "—")}${c.paysFrom ? "<div>" + esc(c.paysFrom) + "</div>" : ""}</td></tr>`).join("") + `</tbody>`;
+}
+function renderCards() {
+  const pick = c => !filtered() || S.acct === c.ledger || S.acct.endsWith(c.last4);
+  const live = D.cards.filter(c => (c.bal || c.stmtDate) && pick(c));
+  const home = live.filter(c => String(c.owner).startsWith(SET.household));
+  const other = live.filter(c => !String(c.owner).startsWith(SET.household));
+  const owed = home.reduce((s, c) => s + (c.bal || 0), 0);
+  const interest = home.reduce((s, c) => s + (c.interestYtd || 0), 0);
+  const next = home.filter(c => c.due && c.due >= today).sort((a, b) => a.due.localeCompare(b.due))[0];
+  const dueSoon = home.filter(c => c.due && c.due >= today && c.due <= addDays(today, 14)).reduce((s, c) => s + (c.amountDue || 0), 0);
+  $("card-tiles").innerHTML = `
+    <div class="tile hero"><span class="label">Household cards owed</span><span class="v num">${fmt(owed)}</span><span class="d">${home.length} cards</span></div>
+    <div class="tile"><span class="label">Next due</span><span class="v" style="font-size:22px">${next ? dshort(next.due) : "—"}</span><span class="d">${next ? esc(next.name.slice(0, 22)) + " " + fmt(next.amountDue || 0) : "no dates on file"}</span></div>
+    <div class="tile"><span class="label">Due in 14 days</span><span class="v num">${fmt(dueSoon)}</span><span class="d">minimums on file</span></div>
+    <div class="tile"><span class="label">Interest ${today.slice(0, 4)}</span><span class="v num">${fmt(interest)}</span><span class="d">scanned statements only</span></div>
+    <div class="tile"><span class="label">Business & family</span><span class="v num">${fmt(other.reduce((s, c) => s + (c.bal || 0), 0))}</span><span class="d">${other.length} cards</span></div>`;
+  $("cards-home").innerHTML = home.length ? cardRows(home) : `<tr><td class="sub">No household card matches this filter.</td></tr>`;
+  $("cards-other").innerHTML = other.length ? cardRows(other) : `<tr><td class="sub">No other card matches this filter.</td></tr>`;
+}
+
+// ---------------------------------------------------------------- ACCOUNTS
+function renderAccountsTab() {
+  const R = D.registry;
+  const n = f => R.filter(f).length;
+  $("acct-tiles").innerHTML = `
+    <div class="tile hero"><span class="label">Accounts</span><span class="v num">${R.length}</span><span class="d">everything we know about</span></div>
+    <div class="tile"><span class="label">Connected</span><span class="v num">${n(r => r.source === "SimpleFIN")}</span><span class="d">update on Refresh</span></div>
+    <div class="tile"><span class="label">Statements / by hand</span><span class="v num">${n(r => /statement|hand/i.test(r.source))}</span><span class="d">${SET.mailDesk ? "Mail Desk or typed in" : "typed in"}</span></div>
+    <div class="tile"><span class="label">Not connected</span><span class="v num">${n(r => r.source === "Not connected")}</span><span class="d">no balance source yet</span></div>
+    <div class="tile ${n(r => r.books === "Needs a decision") ? "warn" : ""}"><span class="label">Needs a decision</span><span class="v num">${n(r => r.books === "Needs a decision")}</span><span class="d">household or not?</span></div>`;
+  const srcBadge = s => s === "SimpleFIN" ? `<span class="badge ok">connected</span>` : s === "Not connected" ? `<span class="badge off">not connected</span>` : `<span class="badge">${esc(s)}</span>`;
+  const bookBadge = b => b === "Needs a decision" ? `<span class="badge flag">${esc(b)}</span>` : `<span class="cat">${esc(b)}</span>`;
+  const groups = [["Bank", "Bank accounts"], ["Credit card", "Credit cards"], ["Loan", "Loans & mortgages"], ["Investment", "Investments"]];
+  $("acct-table").innerHTML = `<thead><tr><th>Account</th><th>Owner</th><th>Institution</th><th>Data from</th><th>Books</th><th class="r">Balance</th><th>As of</th><th>Notes</th></tr></thead><tbody>` +
+    groups.map(([k, title]) => `<tr class="grp"><td colspan="8">${title}</td></tr>` + R.filter(r => r.kind === k).map(r =>
+      `<tr><td>${esc(regName(r))}${r.last4 && !regName(r).includes(r.last4) ? ` <span class="cat">…${esc(r.last4)}</span>` : ""}${regName(r) !== r.name ? `<div class="cat">Bank calls it: ${esc(r.name.slice(0, 50))}</div>` : ""}</td><td class="cat">${esc(r.owner)}</td><td class="cat">${esc(r.inst)}</td>
+       <td>${srcBadge(r.source)}</td><td>${bookBadge(r.books)}</td><td class="r ${(r.bal || 0) < 0 ? "neg" : ""}">${r.bal == null ? "—" : fmt(r.bal, 2)}</td><td class="cat nw">${r.asOf ? dshort(r.asOf) : ""}</td><td class="notecol">${noteCell(r.key, r.note)}</td></tr>`).join("")).join("") + `</tbody>`;
+}
+
+// ---------------------------------------------------------------- NOTES (saved by tools/serve_dashboard.py)
+// An account's or category's note lives in the books (`note:` on its open line); other accounts use config/notes.csv.
+const noteOf = key => ((D.catInfo || {})[key] || {}).note || (D.notes || {})[key] || "";
+// Under a transaction: the bank's memo (if it said anything) and your own note, with ✎ to edit.
+function txnNote(t) {
+  if (!t.id) return t.m ? `<div class="cat">${esc(t.m)}</div>` : "";
+  return (t.m ? `<div class="cat" title="Memo from the bank">Bank memo: ${esc(t.m)}</div>` : "") +
+    `<div class="note tnote ${t.note ? "has" : ""}" data-txn="${esc(t.id)}"><span class="ntext">${t.note ? esc(t.note) : ""}</span><button type="button" class="nedit" title="${t.note ? "Edit note" : "Add a note"}" aria-label="${t.note ? "Edit note" : "Add a note"}">${t.note ? "✎" : "✎ note"}</button></div>`;
+}
+function noteCell(key, feedNote = "") {
+  const i = (D.catInfo || {})[key] || {}, n = noteOf(key);
+  return `<div class="note" data-key="${esc(key)}"><span class="ntext">${n ? esc(n) : `<span class="sub">Add a note</span>`}</span><button type="button" class="nedit" title="Edit note" aria-label="Edit note">✎</button></div>` +
+    (i.role ? `<div class="cat">${esc(i.role)}</div>` : "") +
+    (feedNote && feedNote !== n ? `<div class="cat">Feed list: ${esc(feedNote)}</div>` : "") +
+    (i.confirm ? `<div class="cat"><span class="badge flag">Open question</span> ${esc(i.confirm)}</div>` : "");
+}
+document.addEventListener("click", async e => {
+  const b = e.target.closest(".note .nedit, .note .nsave, .note .ncancel");
+  if (!b) return;
+  const box = b.closest(".note"), key = box.dataset.key, tid = box.dataset.txn, tx = tid && D.txns.find(t => t.id === tid);
+  if (b.classList.contains("ncancel")) return RENDER[S.tab]();
+  if (b.classList.contains("nedit")) {
+    box.innerHTML = `<textarea aria-label="Note">${esc(tx ? tx.note || "" : noteOf(key))}</textarea><div class="nbtns"><button type="button" class="save nsave">Save</button><button type="button" class="more ncancel">Cancel</button><span class="cat nst"></span></div>`;
+    const ta = box.querySelector("textarea"); ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+    return;
+  }
+  const note = box.querySelector("textarea").value.trim(), st = box.querySelector(".nst");
+  b.disabled = true; st.textContent = "Saving…";
+  const res = await fetch(tx ? "txnnote" : "note", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(tx ? { id: tid, note } : { key, note }) }).catch(() => null);
+  const j = res ? await res.json().catch(() => ({})) : {};
+  if (!res || !res.ok) { b.disabled = false; st.textContent = j.error || "Saving notes needs the dashboard server: open it with Dashboard.bat"; return }
+  if (tx) tx.note = note;
+  else if ((D.catInfo || {})[key]) D.catInfo[key].note = note; else { D.notes ||= {}; if (note) D.notes[key] = note; else delete D.notes[key] }
+  RENDER[S.tab]();
+});
+
+// ---------------------------------------------------------------- CATEGORIES
+function renderCategories() {
+  const cats = D.categories.filter(a => /^(Income|Expenses):/.test(a));
+  const use = {}, known = new Set(cats), flagged = D.txns.filter(t => t.f === "!").length;
+  D.txns.forEach(t => t.post.forEach(([a, v]) => { if (known.has(a)) { const u = use[a] ||= { n: 0, s: 0, last: "" }; u.n++; u.s += v; if (t.d > u.last) u.last = t.d } }));
+  const info = D.catInfo || {};
+  const fromSort = cats.filter(a => /Sort tab/.test((info[a] || {}).note || ""));
+  const unused = cats.filter(a => !use[a]);
+  $("cat-tiles").innerHTML = `
+    <div class="tile hero"><span class="label">Categories</span><span class="v num">${cats.length}</span><span class="d">income and expense</span></div>
+    <div class="tile"><span class="label">Used</span><span class="v num">${cats.length - unused.length}</span><span class="d">since ${dshort(D.start)}</span></div>
+    <div class="tile"><span class="label">Not used yet</span><span class="v num">${unused.length}</span><span class="d">no lines so far</span></div>
+    <div class="tile"><span class="label">Added on Sort</span><span class="v num">${fromSort.length}</span><span class="d">new names you typed</span></div>
+    <div class="tile ${flagged ? "warn" : ""}"><span class="label">Not yet sorted</span><span class="v num">${flagged}</span><span class="d">on the Sort tab</span></div>`;
+  const draw = () => {
+    const q = $("cat-q").value.trim().toLowerCase();
+    const shown = cats.filter(a => !q || (catLabel(a) + " " + ((info[a] || {}).quicken || "")).toLowerCase().includes(q));
+    const head = a => a.split(":").slice(0, 2).join(":");
+    let prev = "";
+    $("cat-table").innerHTML = `<thead><tr><th>Category</th><th>Quicken name</th><th class="r">Lines</th><th class="r">Total</th><th>Last used</th><th>Notes</th></tr></thead><tbody>` +
+      (shown.map(a => {
+        const g = head(a), u = use[a], i = info[a] || {};
+        const grp = g !== prev ? `<tr class="grp"><td colspan="6">${esc(catLabel(g))}</td></tr>` : "";
+        prev = g;
+        const name = a.split(":").slice(2).map(s => s.replace(/-/g, " ")).join(" › ") || "(the group itself)";
+        return grp + `<tr><td>${esc(name)}${/Sort tab/.test(i.note || "") ? ` <span class="badge">added on Sort</span>` : ""}</td>
+          <td class="cat">${esc(i.quicken)}</td><td class="r">${u ? u.n : ""}</td>
+          <td class="r">${u ? fmt(a.startsWith("Income:") ? -u.s : u.s, 2) : `<span class="sub">—</span>`}</td><td class="cat nw">${u ? dshort(u.last) : ""}</td><td class="notecol">${noteCell(a)}</td></tr>`;
+      }).join("") || `<tr><td colspan="6" class="sub">No category matches.</td></tr>`) + `</tbody>`;
+  };
+  $("cat-q").oninput = draw;
+  draw();
+}
+
+// ---------------------------------------------------------------- DOWNLOADS
+function renderDownloads() {
+  const L = D.downloads;
+  const age = w => w ? Math.floor((new Date(today) - new Date(w.slice(0, 10))) / 864e5) : 99;
+  $("dl-sources").innerHTML = `<thead><tr><th>Institution</th><th class="r">Accounts</th><th>Last pull</th><th>Balances as of</th><th>Last new lines</th><th class="r">Lines so far</th><th>Status</th></tr></thead><tbody>` +
+    L.sources.map(s => `<tr><td>${esc(s.inst)}</td><td class="r">${s.accounts}</td><td class="num">${esc(s.lastPull)}</td><td class="num">${esc(s.lastBal)}</td><td class="num">${esc(s.lastNew)}</td><td class="r">${s.lines}</td>
+      <td>${L.errors.some(e => e.includes(s.inst)) ? `<span class="badge bad">needs attention</span>` : age(s.lastPull) > 3 ? `<span class="badge warn">${age(s.lastPull)} days old</span>` : `<span class="badge ok">up to date</span>`}</td></tr>`).join("") + `</tbody>`;
+  $("dl-mail").innerHTML = `<thead><tr><th>File</th><th>Direction</th><th>Updated</th><th class="r">Rows</th></tr></thead><tbody>` +
+    L.mailDesk.map(m => `<tr><td>${esc(m.file)}</td><td class="cat">from Mail Desk</td><td class="num">${esc(m.when)}</td><td class="r">${m.rows}</td></tr>`).join("") +
+    (L.sent ? `<tr><td>for-maildesk.csv</td><td class="cat">to Mail Desk</td><td class="num">${esc(L.sent)}</td><td class="r"></td></tr>` : "") + `</tbody>`;
+  const manual = D.registry.filter(r => r.source === "Entered by hand" || r.source === "Not connected");
+  $("dl-manual").innerHTML = `<thead><tr><th>Account</th><th>Source</th><th>As of</th></tr></thead><tbody>` +
+    manual.map(r => `<tr><td>${esc(r.name.slice(0, 40))}</td><td class="cat">${esc(r.source)}</td><td class="cat nw">${r.asOf ? dshort(r.asOf) : "—"}</td></tr>`).join("") + `</tbody>`;
+  $("dl-log").innerHTML = `<thead><tr><th>When</th><th>Type</th><th class="r">Accounts</th><th class="r">Lines</th><th class="r">New</th><th>New by institution</th></tr></thead><tbody>` +
+    L.log.map(g => `<tr><td class="num">${esc(g.when)}</td><td class="cat">${esc(g.kind)}</td><td class="r">${g.accounts}</td><td class="r">${g.lines}</td><td class="r">${g.new}</td>
+      <td class="cat">${Object.entries(g.byInst).map(([k, v]) => esc(k.split(" ")[0]) + " " + v).join(" · ")}${g.errors.length ? ` <span class="badge bad">${esc(g.errors[0].slice(0, 60))}</span>` : ""}</td></tr>`).join("") + `</tbody>`;
+}
+
+// ---------------------------------------------------------------- SORT (needs tools/serve_dashboard.py)
+const catLabel = a => a.replace(/:/g, " › ").replace(/-/g, " ");
+const CATS = Object.fromEntries((D.categories || []).map(a => [catLabel(a), a]));
+const GENERIC = /^(check|online transfer|mobile deposit|deposit|branch deposit|usaa funds transfer|wt |edeposit)/i;
+// A typed name that isn't a category yet: "Home › Pool service" -> Expenses:Home:Pool-Service, if its group exists.
+function newCat(v) {
+  const words = s => s.trim().split(/\s+/).map(w => w.replace(/[^A-Za-z0-9]/g, "")).filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1));
+  const parts = v.split(/\s*(?:›|>|:)\s*/).map(p => words(p).join("-")).filter(Boolean);
+  if (parts.length < 2) return null;
+  if (!/^(Income|Expenses)$/.test(parts[0])) parts.unshift("Expenses");
+  if (parts.length < 3) return null;
+  const acct = parts.join(":"), parent = parts.slice(0, -1).join(":");
+  if (D.categories.includes(acct)) return null;
+  return D.categories.some(a => a === parent || a.startsWith(parent + ":")) ? acct : null;
+}
+function renderSort() {
+  $("cats").innerHTML = Object.keys(CATS).map(l => `<option value="${esc(l)}">`).join("");
+  const groups = {};
+  D.txns.filter(t => t.f === "!" && acctOK(t)).forEach(t => {
+    const generic = GENERIC.test(t.n);
+    const k = generic ? t.id : (t.p || t.n);   // a check or plain deposit stands alone; a payee groups together
+    (groups[k] ||= { ts: [], generic, key: k }).ts.push(t);
+  });
+  const list = Object.values(groups);
+  list.forEach(g => { g.total = g.ts.reduce((s, t) => s + t.a, 0); g.last = g.ts[g.ts.length - 1].d; g.acct = acctName(g.ts[0].b) });
+  const by = S.sortBy ||= { k: "amount", dir: -1 };
+  const cmp = { when: (a, b) => a.last.localeCompare(b.last), account: (a, b) => a.acct.localeCompare(b.acct) || a.last.localeCompare(b.last),
+                amount: (a, b) => Math.abs(a.total) - Math.abs(b.total) }[by.k];
+  list.sort((a, b) => by.dir * cmp(a, b));
+  const kept = S.sortPicks ||= {};  // typed choices survive re-sorting
+  const th = (k, l, cls = "") => `<th class="sortable ${cls} ${by.k === k ? "on" : ""}" data-k="${k}" aria-sort="${by.k === k ? (by.dir > 0 ? "ascending" : "descending") : "none"}">${l}<span class="arr">${by.k === k ? (by.dir > 0 ? "▲" : "▼") : "↕"}</span></th>`;
+  $("sort-title").textContent = `Sort transactions · ${D.txns.filter(t => t.f === "!").length} to go`;
+  $("sort").innerHTML = list.length ? `<thead><tr><th>Payee</th>${th("when", "When")}${th("account", "Account")}${th("amount", "Amount", "r")}<th>Category</th><th>Every time</th></tr></thead><tbody>` +
+    list.map((g, i) => {
+      const t = g.ts[0], k = kept[g.key];
+      const guess = k ? k.v : t.c && t.c !== "Expenses:Uncategorized" ? catLabel(t.c) : "";
+      return `<tr data-i="${i}"><td class="payee">${esc(t.p || t.n)}<div class="cat" title="${esc(t.n)}">${esc(t.n)}</div>${g.ts.length === 1 ? txnNote(t) : ""}</td>
+        <td class="cat nw">${dshort(g.last)}${g.ts.length > 1 ? `<div>${g.ts.length} times</div>` : ""}</td>
+        <td class="cat">${esc(g.acct)}</td>
+        <td class="r nw ${g.total > 0 ? "pos" : ""}">${fmt(g.total, 2)}</td>
+        <td><input class="pick" list="cats" value="${esc(guess)}" placeholder="Type to search" aria-label="Category for ${esc(t.p || t.n)}">${guess && !k ? `<div class="cat">Suggested. Save to accept.</div>` : ""}</td>
+        <td><input type="checkbox" class="always" aria-label="Every time" ${g.generic ? "disabled" : (k ? k.always : true) ? "checked" : ""}>${g.generic ? ` <span class="cat">one-off</span>` : ""}</td></tr>`;
+    }).join("") + `</tbody>` : `<tr><td class="sub">Nothing to sort. Everything has a category.</td></tr>`;
+  const remember = () => document.querySelectorAll("#sort tbody tr[data-i]").forEach(r => {
+    const g = list[+r.dataset.i], t = g.ts[0], v = r.querySelector(".pick").value, al = r.querySelector(".always").checked;
+    const suggested = t.c && t.c !== "Expenses:Uncategorized" ? catLabel(t.c) : "";
+    if ((v.trim() && v !== suggested) || (!g.generic && !al)) kept[g.key] = { v, always: al }; else delete kept[g.key];
+  });
+  $("sort").querySelectorAll("th.sortable").forEach(h => h.onclick = () => {
+    remember();
+    S.sortBy = by.k === h.dataset.k ? { k: by.k, dir: -by.dir } : { k: h.dataset.k, dir: h.dataset.k === "account" ? 1 : -1 };
+    renderSort();
+  });
+  const picks = [...document.querySelectorAll("#sort .pick")];
+  const count = () => {
+    let good = 0, bad = 0;
+    picks.forEach(p => {
+      const v = p.value.trim(), nc = v in CATS ? null : newCat(v), ok = v in CATS || !!nc;
+      p.classList.toggle("good", ok); p.classList.toggle("bad", !!v && !ok);
+      let hint = p.parentNode.querySelector(".newcat");
+      if (nc && !hint) { hint = document.createElement("div"); hint.className = "cat newcat"; p.after(hint) }
+      if (hint) { if (nc) hint.textContent = "New category: " + catLabel(nc) + ". Created when you save."; else hint.remove() }
+      ok ? good++ : v && bad++;
+    });
+    $("sort-save").disabled = !good || bad > 0;
+    $("sort-save").textContent = good ? `Save ${good}` : "Save";
+    $("sort-st").textContent = bad ? "Pick from the list, or type a new name under an existing group (e.g. Home › Pool service)" : "";
+  };
+  picks.forEach(p => p.oninput = count);
+  count();
+  $("sort-save").onclick = async () => {
+    const items = [];
+    document.querySelectorAll("#sort tbody tr").forEach(r => {
+      const g = list[+r.dataset.i], v = r.querySelector(".pick").value.trim(), nc = v in CATS ? null : newCat(v), acct = CATS[v] || nc;
+      if (acct) items.push({ ids: g.ts.map(t => t.id), account: acct, new: !!nc, always: r.querySelector(".always").checked, payee: g.ts[0].p, narration: g.ts[0].n });
+    });
+    const fresh = [...new Set(items.filter(i => i.new).map(i => catLabel(i.account)))];
+    if (fresh.length && !confirm("Create " + (fresh.length > 1 ? "these new categories" : "this new category") + "?\n\n" + fresh.join("\n"))) return;
+    const st = $("sort-st"), btn = $("sort-save");
+    btn.disabled = true; st.textContent = "Saving…";
+    const res = await fetch("sort", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items }) }).catch(() => null);
+    if (!res || !res.ok) { btn.disabled = false; const j = res ? await res.json().catch(() => ({})) : {}; st.textContent = j.error || "Sorting needs the dashboard server: open it with Dashboard.bat"; return }
+    const poll = async () => {
+      const r = await fetch("refresh/status", { cache: "no-store" }).then(x => x.json()).catch(() => null);
+      if (r && r.running) { st.textContent = r.step + "…"; return setTimeout(poll, 1000) }
+      if (r && r.ok) location.reload(); else { btn.disabled = false; st.textContent = (r && r.step) || "Save failed" }
+    };
+    setTimeout(poll, 600);
+  };
+}
+
+addEventListener("click", () => { const m = document.querySelector("#sysmenu .menu"); if (m) m.hidden = true });
+addEventListener("keydown", e => { if (e.key === "Escape") { const m = document.querySelector("#sysmenu .menu"); if (m) m.hidden = true } });
+const RENDER = { categories: renderCategories, cards: renderCards, accounts: renderAccountsTab, downloads: renderDownloads, sort: renderSort, home: renderHome, spending: renderSpending, bills: renderBills, investing: renderInvesting, property: renderProperty, rentals: renderRentals, business: renderBusiness };
+function renderAll() { renderTabs(); renderFilter(); renderPeriods(); RENDER[S.tab]() }
+function route() {
+  const k = location.hash.slice(1);
+  S.tab = RENDER[k] ? k : "home";
+  renderAll();
+}
+addEventListener("hashchange", route);
+route();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => RENDER[S.tab]());
+</script>
+</body>
+</html>

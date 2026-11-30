@@ -1,0 +1,85 @@
+; Income and expense categories. Rental lines use Schedule E names, so a year-end report falls out directly.
+; note: shows on the Categories page (edit it there with the pencil).
+
+2000-01-01 open Income:Salary:Claire
+2000-01-01 open Income:Salary:Marc
+2000-01-01 open Income:Interest
+2000-01-01 open Income:Dividends
+2000-01-01 open Income:Tax-Refunds
+2000-01-01 open Income:Other
+2000-01-01 open Income:Business:Aster-Labs
+  note: "Marc's consulting firm: money he pays himself"
+
+; ---------------------------------------------------------------- Home
+2000-01-01 open Expenses:Home:Mortgage-Interest
+2000-01-01 open Expenses:Home:Property-Tax
+2000-01-01 open Expenses:Home:Insurance
+2000-01-01 open Expenses:Home:Utilities:Energy
+2000-01-01 open Expenses:Home:Utilities:Water
+2000-01-01 open Expenses:Home:Utilities:Internet-Phone
+2000-01-01 open Expenses:Home:Repairs-Maintenance
+2000-01-01 open Expenses:Home:Lawn-Garden
+2000-01-01 open Expenses:Home:Furnishings-Supplies
+; ---------------------------------------------------------------- Everyday
+2000-01-01 open Expenses:Food:Groceries
+2000-01-01 open Expenses:Food:Dining
+2000-01-01 open Expenses:Auto:Fuel
+2000-01-01 open Expenses:Auto:Insurance
+2000-01-01 open Expenses:Auto:Repairs
+2000-01-01 open Expenses:Auto:Registration
+2000-01-01 open Expenses:Clothing
+2000-01-01 open Expenses:Personal-Care
+2000-01-01 open Expenses:Medical:Doctor
+2000-01-01 open Expenses:Medical:Dental
+2000-01-01 open Expenses:Medical:Pharmacy
+2000-01-01 open Expenses:Insurance:Life
+2000-01-01 open Expenses:Pets
+2000-01-01 open Expenses:Subscriptions
+2000-01-01 open Expenses:Shopping
+2000-01-01 open Expenses:Leisure:Entertainment
+2000-01-01 open Expenses:Travel:Vacation
+2000-01-01 open Expenses:Charity
+2000-01-01 open Expenses:Gifts
+2000-01-01 open Expenses:Cash-Withdrawals
+2000-01-01 open Expenses:Children:Childcare
+2000-01-01 open Expenses:Children:Elise
+2000-01-01 open Expenses:Children:Julien
+2000-01-01 open Expenses:Children:Activities
+; ---------------------------------------------------------------- Money
+2000-01-01 open Expenses:Interest:Credit-Cards
+2000-01-01 open Expenses:Interest:Auto-Loan
+2000-01-01 open Expenses:Bank-Fees
+2000-01-01 open Expenses:Taxes:Federal
+2000-01-01 open Expenses:Taxes:State
+2000-01-01 open Expenses:Investment-Fees
+2000-01-01 open Expenses:Misc
+2000-01-01 open Expenses:Uncategorized
+  note: "Lines no rule knows yet. Sort them on the Sort tab."
+
+; ---------------------------------------------------------------- Rental: 1412 Maple Ave (Schedule E)
+2000-01-01 open Income:Rental:Maple-1412:Rent
+2000-01-01 open Expenses:Rental:Maple-1412:Mortgage-Interest
+2000-01-01 open Expenses:Rental:Maple-1412:Taxes
+2000-01-01 open Expenses:Rental:Maple-1412:Insurance
+2000-01-01 open Expenses:Rental:Maple-1412:Repairs
+2000-01-01 open Expenses:Rental:Maple-1412:Cleaning-Maintenance
+2000-01-01 open Expenses:Rental:Maple-1412:Utilities
+2000-01-01 open Expenses:Rental:Maple-1412:Management
+2000-01-01 open Expenses:Rental:Maple-1412:Legal-Professional
+2000-01-01 open Expenses:Rental:Maple-1412:Advertising
+2000-01-01 open Expenses:Rental:Maple-1412:Other
+2000-01-01 open Expenses:Rental:Maple-1412:HOA
+
+; ---------------------------------------------------------------- Rental: 87 Cedar Ct (Schedule E)
+2000-01-01 open Income:Rental:Cedar-87:Rent
+2000-01-01 open Expenses:Rental:Cedar-87:Mortgage-Interest
+2000-01-01 open Expenses:Rental:Cedar-87:Taxes
+2000-01-01 open Expenses:Rental:Cedar-87:Insurance
+2000-01-01 open Expenses:Rental:Cedar-87:Repairs
+2000-01-01 open Expenses:Rental:Cedar-87:Cleaning-Maintenance
+2000-01-01 open Expenses:Rental:Cedar-87:Utilities
+2000-01-01 open Expenses:Rental:Cedar-87:Management
+2000-01-01 open Expenses:Rental:Cedar-87:Legal-Professional
+2000-01-01 open Expenses:Rental:Cedar-87:Advertising
+2000-01-01 open Expenses:Rental:Cedar-87:Other
+2000-01-01 open Expenses:Rental:Cedar-87:HOA
