@@ -1,6 +1,6 @@
 ; Household transactions 2026-01
 
-; ---- SimpleFIN import 2026-11-30 17:55
+; ---- SimpleFIN import 2026-11-30 21:56
 
 2026-01-02 * "RBC MORTGAGE PMT 5996" "RBC MORTGAGE PMT 5996"
   sfin-id: "TRN-f2166967-b5f2-4d23-6e28-96e79a10bb00"

@@ -336,6 +336,8 @@ th.split, td.split { color: var(--muted); font-size: 13px } td.split.neg { color
   <!-- ============================== RENTAL PROPERTY -->
   <section class="tab" id="tab-rentals" role="tabpanel" hidden>
     <section class="panel"><div class="panel-h"><h2 id="rent-title">Rental properties</h2><span class="sub">Mortgage = full payment, split into principal, interest and escrow. Principal is paid-down debt: it adds to net worth</span></div><div class="tbl-wrap"><table id="rentals"></table></div><p class="sub" id="rent-split-note" style="margin:8px 4px 0"></p></section>
+    <section class="panel" id="rent-app-panel" hidden><div class="panel-h"><h2 id="rent-app-title">Rent charged and received</h2><span class="sub" id="rent-app-sub"></span></div><div class="tbl-wrap"><table id="rent-app"></table></div>
+      <h3 class="sub" style="margin:14px 4px 6px" id="rent-pay-h">Payments recorded in the Rental App</h3><div class="tbl-wrap"><table id="rent-pay"></table></div></section>
     <section class="panel"><div class="panel-h"><h2>Net cash flow by month</h2><span class="sub">Rent − costs − mortgage, per property</span></div><div class="tbl-wrap"><table id="rent-months"></table></div></section>
     <section class="panel"><div class="panel-h"><h2>Rent compared with 2025</h2><span class="sub" id="rent-cmp-sub">Quicken 2025 rent by property tag</span></div><div class="tbl-wrap"><table id="rent-cmp"></table></div></section>
     <section class="panel"><div class="panel-h"><h2>Costs by Schedule E line</h2><span class="sub">Selected period, per property</span></div><div class="tbl-wrap"><table id="rent-lines"></table></div></section>
@@ -902,13 +904,25 @@ function renderProperty() {
 // ---------------------------------------------------------------- RENTAL PROPERTY
 // Rent received on the 26th or later is next month's rent paid early: it counts toward that month.
 const rentDay = d => { if (+d.slice(8) < 26) return d; const y = +d.slice(0, 4), m = +d.slice(5, 7); return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, "0")}-01` };
+// Rent deposits seen in the bank feed: the property's rent income in the books, plus its LLC checking lines.
+const bankRent = (p, when) => -sumWhere(a => a === "Income:Rental:" + p.key + ":Rent", when) + (p.llc ? llcSum(p.key, l => l === "Rent", when) : 0);
+// Rental App (D.rentApp, optional): rent charged and every payment recorded, with the month it was applied to.
+// For the properties in settings rental_app.rent_from_app ("all" = every one) and a month the app covers (it charged rent
+// or recorded a payment), its payments replace the bank deposits as the property's rent: some rent never reaches an
+// account in the feed. Other properties keep bank deposits and only get the comparison. Shown for all accounts only.
+const APP = D.rentApp && D.rentApp.rows.length ? D.rentApp.rows : [];
+const isRentPay = r => r.kind === "p" && (r.ct === "rent" || r.ct === "");
+const appMonths = {};
+APP.forEach(r => { if (r.kind === "c" ? r.ct === "rent" : isRentPay(r)) (appMonths[r.k] ||= new Set()).add(r.kind === "c" ? r.m : month(rentDay(r.d))) });
+const RENT_FROM = (SET.rental_app || {}).rent_from_app || [];
+const appCovers = (p, d) => !filtered() && (RENT_FROM === "all" || RENT_FROM.includes(p.key)) && !!appMonths[p.key] && appMonths[p.key].has(month(d));
+const appRent = (p, when) => filtered() ? 0 : APP.filter(r => r.k === p.key && isRentPay(r) && when(r.d)).reduce((s, r) => s + r.a, 0);
 function rental(p, when = inPeriod) {
   const rentWhen = d => when(rentDay(d));
-  let rent = -sumWhere(a => a === "Income:Rental:" + p.key + ":Rent", rentWhen);
+  let rent = bankRent(p, d => rentWhen(d) && !appCovers(p, rentDay(d))) + appRent(p, d => rentWhen(d) && appCovers(p, rentDay(d)));
   let cost = sumWhere(a => a.startsWith("Expenses:Rental:" + p.key + ":"), when);
   let mort = sumWhere((a, v) => a === p.mortgage && v > 0, when);
   if (p.llc) {
-    rent += llcSum(p.key, l => l === "Rent", rentWhen);
     cost += llcSum(p.key, l => l !== "Rent" && l !== "Mortgage", when);
     mort += llcSum(p.key, l => l === "Mortgage", when);
   }
@@ -982,6 +996,9 @@ function renderRentals() {
     D.properties.map(p => row(esc(p.name), p)).join("") + row("Total", null, "total") + `</tbody>`;
   $("rent-split-note").textContent = m ? `▲▼ against ${mlabel(lm)}; ⓘ shows last month and the ${past.length}-month average. ` : "";
   $("rent-split-note").textContent += "Principal, interest and escrow come from each loan's scheduled payment and rate (config/property-debt.csv); a dash means the loan has no payment or rate on file.";
+  const fromApp = D.properties.filter(p => appMonths[p.key] && (RENT_FROM === "all" || RENT_FROM.includes(p.key))).map(p => p.name.replace(/ \(.*\)/, ""));
+  if (fromApp.length) $("rent-split-note").textContent += ` Rent for ${fromApp.join(", ")}: payments recorded in the Rental App for the months it covers; bank deposits otherwise.`;
+  renderRentApp();
   $("rent-months").innerHTML = `<thead><tr><th>Property</th>${MONTHS.map(m => `<th class="r">${mshort(m)}${partial(m) ? "*" : ""}</th>`).join("")}</tr></thead><tbody>` +
     D.properties.map(p => `<tr><td>${esc(p.name)}</td>${MONTHS.map(m => cell(rental(p, d => month(d) === m).net)).join("")}</tr>`).join("") + `</tbody>`;
   const TAGS = Object.fromEntries(Object.entries(SET.property_tags).map(([k, v]) => [k, new RegExp(v, "i")]));
@@ -1000,6 +1017,57 @@ function renderRentals() {
     (lines.length ? lines.map(([k, l]) => { const v = D.properties.map(p => rentalCost(p, k));
       return `<tr><td>${esc(l)}</td>${v.map(x => `<td class="r">${Math.abs(x) < 1 ? "—" : fmt(x)}</td>`).join("")}<td class="r">${fmt(v.reduce((a, b) => a + b, 0))}</td></tr>` }).join("")
       : `<tr><td class="sub">No costs in this period.</td></tr>`) + `</tbody>`;
+}
+
+// Rent charged (Rental App) against rent received (Rental App) and rent deposits in the bank feed, with what doesn't match:
+// months paid short, payments that made up an earlier month or paid ahead, and rent missing from one side or the other.
+function renderRentApp() {
+  const panel = $("rent-app-panel");
+  panel.hidden = !APP.length;
+  if (!APP.length) return;
+  $("rent-app-title").textContent = "Rent charged and received · " + periodName();
+  $("rent-app-sub").textContent = `Rental App export ${D.rentApp.file}, ${dshort(D.rentApp.asOf)} · bank = rent deposits in the feed`;
+  if (filtered()) { $("rent-app").innerHTML = `<tr><td class="sub">Shown for all accounts only.</td></tr>`; $("rent-pay").innerHTML = ""; return }
+  const inM = m => inPeriod(m + "-01"), cur = month(today), pastDue = m => m < cur || (m === cur && +today.slice(8) > 6);
+  const money = (v, cls = "") => Math.abs(v) < 0.5 ? `<td class="r sub">—</td>` : `<td class="r ${cls}">${fmt(v, Math.abs(v % 1) > 0.004 ? 2 : 0)}</td>`;
+  const mon = m => mshort(m) + (m.slice(0, 4) !== cur.slice(0, 4) ? " " + m.slice(0, 4) : "");
+  const body = D.properties.map(p => {
+    const rows = APP.filter(r => r.k === p.key), bank = bankRent(p, inPeriod);
+    if (!rows.length) return Math.abs(bank) < 1 ? "" : `<tr><td style="min-width:14rem">${esc(p.name)}</td><td class="r sub">—</td><td class="r sub">—</td><td class="r sub">—</td>${money(bank)}<td class="r sub">—</td><td class="cat">Not in the Rental App</td></tr>`;
+    const units = new Set(rows.map(r => r.unit)).size > 1, u = r => units && r.unit ? "#" + r.unit + " " : "";
+    const charged = rows.filter(r => r.kind === "c" && r.ct === "rent" && inM(r.m)).reduce((s, r) => s + r.a, 0);
+    const pays = rows.filter(isRentPay), got = pays.filter(r => inPeriod(r.d)).reduce((s, r) => s + r.a, 0);
+    const applied = pays.filter(r => r.ct === "rent" && inM(r.m)).reduce((s, r) => s + r.a, 0);
+    const flags = [];
+    // Short months: rent charged per unit and month against what was applied to it
+    const owed = {};
+    rows.filter(r => inM(r.m) && r.ct === "rent").forEach(r => { const k = r.unit + "|" + r.m; owed[k] = (owed[k] || 0) + (r.kind === "c" ? r.a : -r.a) });
+    Object.entries(owed).sort().forEach(([k, v]) => { const [un, m] = k.split("|");
+      if (v > 1) flags.push(`<span class="badge ${pastDue(m) ? "warn" : ""}">${units && un ? "#" + esc(un) + " " : ""}${mon(m)} ${pastDue(m) ? "short" : "unpaid so far"} ${fmt(v, v % 1 ? 2 : 0)}</span>`);
+      else if (v < -1) flags.push(`<span class="badge">${units && un ? "#" + esc(un) + " " : ""}${mon(m)} overpaid ${fmt(-v, v % 1 ? 2 : 0)}</span>`) });
+    // Payments received in the period for another month: make-up for an earlier month, or paid ahead
+    pays.filter(r => inPeriod(r.d) && r.ct === "") .forEach(r =>
+      flags.push(`<span class="badge">${u(r)}${fmt(r.a, r.a % 1 ? 2 : 0)} of ${dshort(r.d)} payment not applied to rent (credit)</span>`));
+    pays.filter(r => inPeriod(r.d) && r.ct === "rent" && r.m !== month(r.d)).forEach(r =>
+      flags.push(`<span class="badge ${r.m < month(r.d) ? "ok" : ""}">${u(r)}${fmt(r.a, r.a % 1 ? 2 : 0)} of ${dshort(r.d)} payment ${r.m < month(r.d) ? "made up" : "paid ahead for"} ${mon(r.m)}</span>`));
+    const gap = got - bank;
+    if (gap > 1) flags.push(`<span class="badge">${fmt(gap, gap % 1 ? 2 : 0)} received but not deposited in an account in the feed</span>`);
+    if (gap < -1) flags.push(`<span class="badge warn">${fmt(-gap, gap % 1 ? 2 : 0)} deposited but not in the Rental App</span>`);
+    return `<tr><td style="min-width:14rem">${esc(p.name)}</td>${money(charged)}${money(got)}${money(applied, applied < charged - 1 ? "neg" : "")}${money(bank)}${money(gap, gap < 0 ? "neg" : "")}<td class="cat">${flags.join(" ") || '<span class="badge ok">matches</span>'}</td></tr>`;
+  }).join("");
+  $("rent-app").innerHTML = `<thead><tr><th>Property</th><th class="r">Rent charged</th><th class="r" title="Payments recorded in the Rental App, by the date received">Received</th><th class="r" title="Payments applied to the rent of these months, whenever they came in">Applied to ${S.period === "all" ? "these months" : mshort(S.period)}</th><th class="r" title="Rent deposits in the bank feed">Bank deposits</th><th class="r" title="Received in the Rental App minus bank deposits">Difference</th><th>Notes</th></tr></thead><tbody>${body}</tbody>`;
+  // The period's payments, one line per payment (a payment split across months shows each part)
+  const byPay = {};
+  APP.filter(r => r.kind === "p" && inPeriod(r.d)).forEach(r => {
+    const k = [r.k, r.unit, r.who, r.d, r.how, r.ref].join("|");
+    (byPay[k] ||= { ...r, a: 0, parts: [] }).a += r.a;
+    byPay[k].parts.push(`${!r.ct ? "credit" : mon(r.m) + (r.ct !== "rent" ? " " + r.ct.replace("_", " ") : "")} ${fmt(r.a, r.a % 1 ? 2 : 0)}`);
+  });
+  const list = Object.values(byPay).sort((a, b) => a.d.localeCompare(b.d) || a.k.localeCompare(b.k));
+  const pname = k => (D.properties.find(p => p.key === k) || { name: k }).name.replace(/ \(.*\)/, "");
+  $("rent-pay-h").hidden = !list.length;
+  $("rent-pay").innerHTML = !list.length ? "" : `<thead><tr><th>Received</th><th>Property</th><th>Unit</th><th>Tenant</th><th class="r">Amount</th><th>Method</th><th>Applied to</th></tr></thead><tbody>` +
+    list.map(x => `<tr><td class="nw">${dshort(x.d)}</td><td>${esc(pname(x.k))}</td><td>${esc(x.unit)}</td><td>${esc(x.who)}</td><td class="r">${fmt(x.a, x.a % 1 ? 2 : 0)}</td><td class="cat">${esc(x.how)}${x.ref ? " " + esc(x.ref) : ""}</td><td class="cat">${esc(x.parts.join(", "))}</td></tr>`).join("") + `</tbody>`;
 }
 
 // ---------------------------------------------------------------- BUSINESS

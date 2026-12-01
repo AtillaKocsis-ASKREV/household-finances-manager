@@ -254,6 +254,29 @@ def llc_lines():
     return sorted(out, key=lambda x: x["d"])
 
 
+def rental_app():
+    """Rent charged and payments received from the rental-management app's export ("rental_app" in settings), each row
+    matched to a property by its address. Missing file = nothing (the Rental tab then shows bank deposits only)."""
+    cfg = {"file": "", "match": {}, **(S.get("rental_app") or {})}
+    f = Path(cfg["file"]) if cfg["file"] else None
+    if f and not f.is_absolute():
+        f = ROOT / f
+    if not f or not f.exists():
+        return {"file": "", "rows": []}
+    match = [(k, re.compile(rx, re.I)) for k, rx in ({**S["property_tags"], **cfg["match"]}).items() if k in PROPERTIES]
+    rows = []
+    with open(f, encoding="utf-8-sig") as fh:
+        for r in csv.DictReader(fh):
+            key = next((k for k, rx in match if rx.search(r["property"])), None)
+            if not key or r["kind"] not in ("charge", "payment"):
+                continue
+            rows.append({"k": key, "kind": r["kind"][0], "unit": r.get("unit", ""), "who": r.get("tenant", ""), "d": r["date"],
+                         "a": round(float(r["amount"] or 0), 2), "m": r["month"], "ct": r.get("charge_type", ""),
+                         "how": r.get("method", ""), "ref": r.get("reference", "")})
+    return {"file": str(f.relative_to(ROOT)) if f.is_relative_to(ROOT) else str(f),
+            "asOf": datetime.fromtimestamp(f.stat().st_mtime).date().isoformat(), "rows": rows}
+
+
 def baseline():
     """2025 from Quicken (config/baseline-2025.csv, made by tools/quicken_baseline.py): spending groups and rent by property."""
     f = ROOT / "config" / "baseline-2025.csv"
@@ -486,6 +509,12 @@ def main():
             r.update({"value": s["balance"], "as of": s["date"], "source": f"Mail Desk: {s['title']}", "file": s["file"]})
             if s["apr"] and not r["rate"]:
                 r["rate"] = s["apr"]
+    # Loan balances in the feed (e.g. Freedom mortgages, mapped SKIP) replace older statement figures, matched by last 4.
+    owed = {b["last4"]: b for b in maildesk.raw_balances() if b["owed"] and b["last4"]}
+    for r in pd:
+        b = owed.get(maildesk.last4(r["ledger account"]))
+        if r["kind"] != "property" and b and b["as_of"] > r["as of"]:
+            r.update({"value": b["balance"], "as of": b["as_of"], "source": f"SimpleFIN: {b['institution']} {b['account_name']}", "file": ""})
     for a in accounts:
         s = stmts.get(a["acct"])
         if not a["connected"] and s:
@@ -529,7 +558,7 @@ def main():
     d = {
         "generated": today.isoformat(),
         "settings": {k: S[k] for k in ("title", "household", "subtitle", "watched_owners", "household_match", "llc_name",
-                                       "property_tags", "demo", "text")} | {"mailDesk": maildesk.ENABLED},
+                                       "property_tags", "rental_app", "demo", "text")} | {"mailDesk": maildesk.ENABLED},
         "start": start,
         "txns": txns,
         "accounts": accounts,
@@ -541,6 +570,7 @@ def main():
         "notes": user_notes(),
         "properties": [{"key": k, "name": v[0], "mortgage": v[1], "llc": k in LLC_FEED.values()} for k, v in PROPERTIES.items()],
         "llc": llc_lines(),
+        "rentApp": rental_app(),
         "baseline": baseline(),
         "passThrough": [{"acct": k, "name": v} for k, v in PASS_THROUGH.items()],
         "propertyDebt": pd,

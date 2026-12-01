@@ -1,6 +1,6 @@
 # To review
 
-9 transactions need a decision (generated 2026-11-30 17:55).
+9 transactions need a decision (generated 2026-11-30 21:56).
 Sort them on the dashboard's Sort tab, or add a rule to config/rules.csv. Numbers change after each import, so answer from the latest copy.
 
 ## No rule matched.

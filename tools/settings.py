@@ -28,6 +28,10 @@ DEFAULTS = {
     "household_match": "",                # regex: a bill's entity belongs to the household
     "interest_pads": {},                  # loan ledger account: interest expense account (interest booked from balance changes)
     "llc_name": "LLC",                    # how the page names the LLC owners
+    "rental_app": {"file": "", "match": {}, "rent_from_app": []},  # optional CSV of rent charged and payments from a rental-management app
+                                          # (columns: kind, property, unit, tenant, date, amount, method, reference, month,
+                                          # charge_type); "match": {property key: regex on its address}, else property_tags;
+                                          # "rent_from_app": property keys (or "all") whose Rent figure comes from it, not bank deposits
     "quicken_groups": [],                 # [Quicken category prefix, dashboard group] for tools/quicken_baseline.py
     "demo": False,                        # true = fictional demo: read-only page with a banner
     "text": {                             # free-text notes shown on the tabs (HTML allowed)
